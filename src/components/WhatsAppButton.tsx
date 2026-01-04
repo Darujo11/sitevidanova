@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 
 const WhatsAppButton = () => {
-  const phoneNumber = "5522999990000"; // Replace with actual number
+  const phoneNumber = "5522999770291";
   const message = encodeURIComponent(
     "Olá! Gostaria de saber mais sobre a Igreja Comunidade Vida Nova Guarus."
   );
