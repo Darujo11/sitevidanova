@@ -9,7 +9,7 @@ const Location = () => {
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   const address = "Av. Carlos Chebabe, 566 - Guarus, Campos dos Goytacazes - RJ";
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  const mapsUrl = "https://maps.app.goo.gl/ip2P8wByGHYrQ3pUA";
 
   return (
     <section id="localizacao" className="py-20 md:py-32 bg-background">
@@ -43,14 +43,14 @@ const Location = () => {
             className="rounded-2xl overflow-hidden shadow-card h-[400px]"
           >
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3714.1821395!2d-41.3200!3d-21.7500!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjHCsDQ1JzAwLjAiUyA0McKwMTknMTIuMCJX!5e0!3m2!1spt-BR!2sbr!4v1609459200000!5m2!1spt-BR!2sbr"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d920.6661774890858!2d-41.31956263042966!3d-21.750722598636645!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xbdd5d04f8a59c5%3A0x96c26a98e28e6d77!2sIgreja%20Comunidade%20Vida%20Nova%20Guarus!5e0!3m2!1spt-BR!2sbr!4v1704389200000!5m2!1spt-BR!2sbr"
               width="100%"
               height="100%"
               style={{ border: 0 }}
               allowFullScreen
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              title="Localização da Igreja"
+              title="Localização da Igreja Comunidade Vida Nova Guarus"
             />
           </motion.div>
 
@@ -86,7 +86,7 @@ const Location = () => {
                     Horário Principal
                   </h3>
                   <p className="text-muted-foreground">
-                    Domingos às 18h00
+                    Domingos às 19h30
                   </p>
                 </div>
               </div>
