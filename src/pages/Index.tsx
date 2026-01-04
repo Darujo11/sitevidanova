@@ -6,6 +6,7 @@ import Schedule from "@/components/Schedule";
 import MediaSection from "@/components/MediaSection";
 import Ministries from "@/components/Ministries";
 import Gallery from "@/components/Gallery";
+import PrayerRequest from "@/components/PrayerRequest";
 import Location from "@/components/Location";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
@@ -23,6 +24,7 @@ const Index = () => {
         <MediaSection />
         <Ministries />
         <Gallery />
+        <PrayerRequest />
         <Location />
         <Contact />
       </main>
