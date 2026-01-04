@@ -6,7 +6,7 @@ import { Clock, Calendar, Star } from "lucide-react";
 const scheduleItems = [
   {
     day: "Domingo",
-    time: "18h00",
+    time: "19h30",
     title: "Culto de Celebração",
     description: "Nosso culto principal com louvor, palavra e comunhão.",
     featured: true,
@@ -15,21 +15,7 @@ const scheduleItems = [
     day: "Quarta-feira",
     time: "19h30",
     title: "Estudo Bíblico",
-    description: "Aprofundamento na Palavra de Deus.",
-    featured: false,
-  },
-  {
-    day: "Sexta-feira",
-    time: "19h30",
-    title: "Culto de Oração",
-    description: "Momento de busca e intercessão.",
-    featured: false,
-  },
-  {
-    day: "Sábado",
-    time: "16h00",
-    title: "Encontro de Jovens",
-    description: "Comunhão e edificação para a juventude.",
+    description: "Aprofundamento na Palavra de Deus e momento de oração.",
     featured: false,
   },
 ];
@@ -62,7 +48,7 @@ const Schedule = () => {
         </motion.div>
 
         {/* Schedule Cards */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
           {scheduleItems.map((item, index) => (
             <motion.div
               key={item.day}
