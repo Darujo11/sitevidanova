@@ -1,0 +1,158 @@
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+const navLinks = [
+  { href: "#inicio", label: "Início" },
+  { href: "#sobre", label: "Sobre" },
+  { href: "#cultos", label: "Cultos" },
+  { href: "#ministerios", label: "Ministérios" },
+  { href: "#localizacao", label: "Localização" },
+  { href: "#contato", label: "Contato" },
+];
+
+const Header = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const scrollToSection = (href: string) => {
+    const element = document.querySelector(href);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+    setIsOpen(false);
+  };
+
+  return (
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? "bg-background/95 backdrop-blur-md shadow-soft"
+          : "bg-transparent"
+      }`}
+    >
+      <div className="container mx-auto px-4">
+        <div className="flex items-center justify-between h-20">
+          {/* Logo */}
+          <motion.a
+            href="#inicio"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollToSection("#inicio");
+            }}
+            className="flex items-center gap-3"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+              <span className="text-primary-foreground font-display font-bold text-lg">
+                V
+              </span>
+            </div>
+            <div className="hidden sm:block">
+              <p className={`font-display font-semibold text-lg leading-tight ${scrolled ? 'text-foreground' : 'text-primary-foreground'}`}>
+                Vida Nova
+              </p>
+              <p className={`text-xs ${scrolled ? 'text-muted-foreground' : 'text-primary-foreground/80'}`}>
+                Guarus
+              </p>
+            </div>
+          </motion.a>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-8">
+            {navLinks.map((link, index) => (
+              <motion.a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToSection(link.href);
+                }}
+                className={`text-sm font-medium transition-colors hover:text-primary ${
+                  scrolled ? "text-foreground" : "text-primary-foreground"
+                }`}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+              >
+                {link.label}
+              </motion.a>
+            ))}
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.6 }}
+            >
+              <Button
+                onClick={() => scrollToSection("#contato")}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-golden"
+              >
+                Fale Conosco
+              </Button>
+            </motion.div>
+          </nav>
+
+          {/* Mobile Menu Button */}
+          <button
+            className="lg:hidden p-2"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label="Toggle menu"
+          >
+            {isOpen ? (
+              <X className={`w-6 h-6 ${scrolled ? "text-foreground" : "text-primary-foreground"}`} />
+            ) : (
+              <Menu className={`w-6 h-6 ${scrolled ? "text-foreground" : "text-primary-foreground"}`} />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            className="lg:hidden bg-background border-t border-border"
+          >
+            <nav className="container mx-auto px-4 py-6 flex flex-col gap-4">
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection(link.href);
+                  }}
+                  className="text-foreground hover:text-primary transition-colors py-2 text-lg"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <Button
+                onClick={() => scrollToSection("#contato")}
+                className="mt-4 w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+              >
+                Fale Conosco
+              </Button>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+};
+
+export default Header;
