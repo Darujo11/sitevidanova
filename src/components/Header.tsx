@@ -8,6 +8,7 @@ const navLinks = [
   { href: "#sobre", label: "Sobre" },
   { href: "#cultos", label: "Cultos" },
   { href: "#ministerios", label: "Ministérios" },
+  { href: "#galeria", label: "Galeria" },
   { href: "#localizacao", label: "Localização" },
   { href: "#contato", label: "Contato" },
 ];
