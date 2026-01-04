@@ -216,9 +216,14 @@ const Contact = () => {
                 </div>
                 <div>
                   <h3 className="font-medium text-foreground">Telefone</h3>
-                  <p className="text-muted-foreground text-sm">
-                    (22) 99999-0000
-                  </p>
+                  <a 
+                    href="https://wa.me/5522999770291"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-muted-foreground text-sm hover:text-primary transition-colors"
+                  >
+                    (22) 99977-0291
+                  </a>
                 </div>
               </div>
             </div>
