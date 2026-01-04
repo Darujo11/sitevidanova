@@ -3,13 +3,14 @@ import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { MapPin, Navigation, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import mapImage from "@/assets/map-location.jpg";
 
 const Location = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
   const address = "Av. Carlos Chebabe, 566 - Guarus, Campos dos Goytacazes - RJ";
-  const mapsUrl = "https://maps.app.goo.gl/ip2P8wByGHYrQ3pUA";
+  const mapsUrl = "https://maps.app.goo.gl/FE9ej7S36nPnmv9E7";
 
   return (
     <section id="localizacao" className="py-20 md:py-32 bg-background">
@@ -40,18 +41,20 @@ const Location = () => {
             initial={{ opacity: 0, x: -50 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8 }}
-            className="rounded-2xl overflow-hidden shadow-card h-[400px]"
+            className="rounded-2xl overflow-hidden shadow-card h-[400px] relative group cursor-pointer"
+            onClick={() => window.open(mapsUrl, "_blank")}
           >
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d920.6661774890858!2d-41.31956263042966!3d-21.750722598636645!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xbdd5d04f8a59c5%3A0x96c26a98e28e6d77!2sIgreja%20Comunidade%20Vida%20Nova%20Guarus!5e0!3m2!1spt-BR!2sbr!4v1704389200000!5m2!1spt-BR!2sbr"
-              width="100%"
-              height="100%"
-              style={{ border: 0 }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              title="Localização da Igreja Comunidade Vida Nova Guarus"
+            <img 
+              src={mapImage} 
+              alt="Localização da Igreja Comunidade Vida Nova Guarus"
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
+            {/* Overlay com efeito hover */}
+            <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-all duration-300 flex items-center justify-center">
+              <div className="bg-white/90 backdrop-blur-sm rounded-full p-4 shadow-lg transform group-hover:scale-110 transition-transform duration-300">
+                <Navigation className="w-8 h-8 text-primary" />
+              </div>
+            </div>
           </motion.div>
 
           {/* Info */}
