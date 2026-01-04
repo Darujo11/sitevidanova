@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { ChevronDown, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import heroImage from "@/assets/hero-worship.jpg";
+import ParticlesBackground from "./ParticlesBackground";
 
 const Hero = () => {
   const scrollToSection = (href: string) => {
@@ -31,8 +32,11 @@ const Hero = () => {
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background/90 to-transparent" />
       </div>
 
+      {/* Floating Light Particles */}
+      <ParticlesBackground />
+
       {/* Decorative Elements */}
-      <div className="absolute top-20 left-1/2 -translate-x-1/2 w-px h-16 bg-gradient-to-b from-transparent via-golden/50 to-transparent" />
+      <div className="absolute top-20 left-1/2 -translate-x-1/2 w-px h-16 bg-gradient-to-b from-transparent via-golden/50 to-transparent z-20" />
 
       {/* Content */}
       <div className="relative z-10 container mx-auto px-4 text-center">

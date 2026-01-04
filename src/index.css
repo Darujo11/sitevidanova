@@ -169,6 +169,35 @@
   .drop-shadow-hero {
     text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5), 0 4px 40px rgba(0, 0, 0, 0.3);
   }
+
+  /* Light particles animation */
+  .particle {
+    background: radial-gradient(circle, hsl(var(--primary)) 0%, hsl(40 70% 75%) 50%, transparent 100%);
+    box-shadow: 0 0 10px 2px hsla(var(--primary) / 0.3);
+    animation: float-up linear infinite;
+  }
+
+  @keyframes float-up {
+    0% {
+      transform: translateY(100vh) translateX(0) scale(0);
+      opacity: 0;
+    }
+    10% {
+      transform: translateY(90vh) translateX(10px) scale(1);
+      opacity: var(--particle-opacity, 0.3);
+    }
+    50% {
+      transform: translateY(50vh) translateX(-10px) scale(1);
+    }
+    90% {
+      transform: translateY(10vh) translateX(15px) scale(1);
+      opacity: var(--particle-opacity, 0.3);
+    }
+    100% {
+      transform: translateY(-10vh) translateX(0) scale(0);
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {

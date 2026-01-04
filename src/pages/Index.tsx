@@ -1,7 +1,9 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import DailyVerse from "@/components/DailyVerse";
 import About from "@/components/About";
 import Schedule from "@/components/Schedule";
+import MediaSection from "@/components/MediaSection";
 import Ministries from "@/components/Ministries";
 import Gallery from "@/components/Gallery";
 import Location from "@/components/Location";
@@ -15,8 +17,10 @@ const Index = () => {
       <Header />
       <main>
         <Hero />
+        <DailyVerse />
         <About />
         <Schedule />
+        <MediaSection />
         <Ministries />
         <Gallery />
         <Location />
