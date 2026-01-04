@@ -3,14 +3,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 
 // Import gallery images
-import worshipService from "@/assets/gallery/worship-service.jpg";
-import youthGroup from "@/assets/gallery/youth-group.jpg";
-import communityEvent from "@/assets/gallery/community-event.jpg";
-import bibleStudy from "@/assets/gallery/bible-study.jpg";
-import worshipPraise from "@/assets/gallery/worship-praise.jpg";
-import childrenMinistry from "@/assets/gallery/children-ministry.jpg";
-import community from "@/assets/community.jpg";
-import heroWorship from "@/assets/hero-worship.jpg";
+import foto1 from "@/assets/gallery/foto-1.jpg";
+import foto2 from "@/assets/gallery/foto-2.jpg";
+import foto3 from "@/assets/gallery/foto-3.jpg";
+import foto4 from "@/assets/gallery/foto-4.jpg";
+import foto5 from "@/assets/gallery/foto-5.jpg";
 
 interface GalleryImage {
   src: string;
@@ -19,14 +16,11 @@ interface GalleryImage {
 }
 
 const galleryImages: GalleryImage[] = [
-  { src: worshipService, alt: "Culto de adoração", title: "Culto de Adoração" },
-  { src: youthGroup, alt: "Grupo de jovens", title: "Grupo de Jovens" },
-  { src: communityEvent, alt: "Evento comunitário", title: "Evento Comunitário" },
-  { src: bibleStudy, alt: "Estudo bíblico", title: "Estudo Bíblico" },
-  { src: worshipPraise, alt: "Louvor e adoração", title: "Louvor e Adoração" },
-  { src: childrenMinistry, alt: "Ministério infantil", title: "Ministério Infantil" },
-  { src: community, alt: "Nossa comunidade", title: "Nossa Comunidade" },
-  { src: heroWorship, alt: "Momento de louvor", title: "Momento de Louvor" },
+  { src: foto1, alt: "Culto de adoração", title: "Culto de Adoração" },
+  { src: foto2, alt: "Momento de louvor", title: "Momento de Louvor" },
+  { src: foto3, alt: "Nossa comunidade", title: "Nossa Comunidade" },
+  { src: foto4, alt: "Celebração", title: "Celebração" },
+  { src: foto5, alt: "Ministério", title: "Ministério" },
 ];
 
 const Gallery = () => {
