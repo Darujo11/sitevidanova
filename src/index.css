@@ -161,6 +161,14 @@
   .shadow-golden {
     box-shadow: var(--shadow-golden);
   }
+
+  .shadow-golden-hover {
+    box-shadow: 0 12px 35px -8px hsla(38, 80%, 50%, 0.5);
+  }
+
+  .drop-shadow-hero {
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5), 0 4px 40px rgba(0, 0, 0, 0.3);
+  }
 }
 
 @layer base {
