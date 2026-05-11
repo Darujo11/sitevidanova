@@ -11,6 +11,7 @@ import Auth from "./pages/Auth";
 import PalavraDoDia from "./pages/PalavraDoDia";
 import PalavraDoDiaDetail from "./pages/PalavraDoDiaDetail";
 import Biblia from "./pages/Biblia";
+import MinhaBiblia from "./pages/MinhaBiblia";
 import AdminLayout from "./pages/admin/AdminLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminPalavras from "./pages/admin/AdminPalavras";
@@ -32,6 +33,7 @@ const App = () => (
             <Route path="/palavra-do-dia" element={<PalavraDoDia />} />
             <Route path="/palavra-do-dia/:id" element={<PalavraDoDiaDetail />} />
             <Route path="/biblia" element={<Biblia />} />
+            <Route path="/biblia/minha" element={<MinhaBiblia />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
               <Route index element={<AdminDashboard />} />
