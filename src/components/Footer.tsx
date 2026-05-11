@@ -1,5 +1,6 @@
 import { Heart, Facebook, Instagram, Youtube } from "lucide-react";
 import { useSiteContent } from "@/hooks/useSiteContent";
+import pkg from "../../package.json";
 
 const fallback = {
   description: "Uma igreja para viver o novo de Deus. Venha fazer parte da nossa família.",
@@ -55,11 +56,23 @@ const Footer = ({ data }: FooterProps) => {
             </div>
           </div>
         </div>
-        <div className="border-t border-primary-foreground/10 pt-8 text-center">
-          <p className="text-primary-foreground/60 text-sm flex items-center justify-center gap-1">
+        <div className="border-t border-primary-foreground/10 pt-8 text-center space-y-2">
+          <p className="text-primary-foreground/60 text-sm flex items-center justify-center gap-1 flex-wrap">
             © {currentYear} Igreja Comunidade Vida Nova Guarus. Feito com{" "}
             <Heart className="w-4 h-4 text-primary inline" /> para a glória de Deus.
           </p>
+          <p className="text-primary-foreground/60 text-sm flex items-center justify-center gap-1 flex-wrap">
+            Feito com <Heart className="w-4 h-4 fill-primary text-primary inline" /> por{" "}
+            <a
+              href="https://wa.me/5522999491428"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium underline-offset-4 hover:underline hover:text-primary transition-colors"
+            >
+              Fabio Ventura
+            </a>
+          </p>
+          <p className="text-primary-foreground/40 text-xs">v{pkg.version}</p>
         </div>
       </div>
     </footer>
