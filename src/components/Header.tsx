@@ -11,6 +11,7 @@ const navLinks = [
   { href: "#ministerios", label: "Ministérios" },
   { href: "#galeria", label: "Galeria" },
   { href: "/palavra-do-dia", label: "Palavra do Dia", route: true },
+  { href: "/biblia", label: "Bíblia", route: true },
   { href: "#oracao", label: "Oração" },
   { href: "#localizacao", label: "Localização" },
   { href: "#contato", label: "Contato" },

@@ -114,12 +114,26 @@ const DailyVerse = () => {
             className="mt-8 mx-auto w-24 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent"
           />
 
-          <Link
-            to="/palavra-do-dia"
-            className="inline-flex items-center gap-2 mt-8 text-primary hover:text-primary/80 font-medium text-sm transition-colors"
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.8 }}
+            className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4"
           >
-            Ver todas as palavras <ArrowRight className="w-4 h-4" />
-          </Link>
+            <Link
+              to="/biblia"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-foreground font-medium shadow-golden hover:shadow-golden-hover hover:-translate-y-0.5 transition-all"
+            >
+              <BookOpen className="w-4 h-4" /> Ler a Bíblia completa
+            </Link>
+            <Link
+              to="/palavra-do-dia"
+              className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-medium text-sm transition-colors"
+            >
+              Ver todas as palavras <ArrowRight className="w-4 h-4" />
+            </Link>
+          </motion.div>
         </motion.div>
       </div>
     </section>
