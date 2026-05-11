@@ -1,28 +1,34 @@
-## Otimização de imagens
+## Problemas identificados (mobile)
 
-**Situação atual:** ~10 MB em imagens (src/assets + public). Ganho esperado: ~85% de redução de peso, sem perda visual perceptível.
+1. **Menu cortado no canto direito**: o botão hambúrguer aparece "comido" pela borda. Causa: o header tem dois ícones lado a lado (login + menu) com `-mr-2` no hambúrguer, e o logo "Vida Nova / Guarus" ocupa muito espaço, empurrando os ícones contra a borda.
+2. **Página arrasta para o lado (faixa branca)**: existe overflow horizontal na página. Suspeitos: `scale-105` na imagem do hero, partículas posicionadas com translateX, animações `motion` com `x: -20`, e ausência de `overflow-x: hidden` global.
 
-| Arquivo | Atual | Ação | Estimado |
-|---|---|---|---|
-| `src/assets/hero-worship.jpg` (1220×940, 652 KB) | converter p/ WebP q80 | ~120 KB |
-| `src/assets/community.jpg` (1220×1494, 804 KB) | redimensionar p/ 1200w + WebP q80 | ~140 KB |
-| `src/assets/map-location.jpg` (1220×1383, 586 KB) | redimensionar p/ 1200w + WebP q80 | ~110 KB |
-| `src/assets/gallery/foto-1..5.jpg` (~3.4 MB total) | redimensionar p/ 1000w + WebP q80 | ~600 KB total |
-| `src/assets/logo-vng.png` (1024×1024, 1.5 MB) | resize 512×512 + WebP q90 (transparente) | ~80 KB |
-| `public/favicon.png` (1024×1024, 1.5 MB) | resize 256×256 PNG otimizado | ~30 KB |
-| `public/gallery/foto-*.jpg` (3.4 MB) | **remover** — duplicatas não referenciadas no código | -3.4 MB |
+## O que vou fazer
 
-### Passos
-1. Usar `imagemagick` (`magick convert -resize -quality 80`) e `cwebp` para gerar WebP. Manter o mesmo nome base, trocando extensão para `.webp` (logo e fotos da galeria/hero/community/map/location).
-2. Atualizar imports nos componentes que usam essas imagens (`Hero.tsx`, `About.tsx`, `Location.tsx`, `Gallery.tsx`) para apontarem para os novos `.webp`.
-3. Para `favicon.png` (precisa ser PNG para compatibilidade) apenas redimensionar e otimizar com `pngquant`/`oxipng`.
-4. Remover arquivos originais grandes substituídos e o diretório `public/gallery/` não utilizado.
-5. Manter `loading="lazy"` (já existe em `Gallery.tsx`) e adicionar `loading="lazy" decoding="async"` nas demais imagens não-hero (`community.jpg`, `map-location.jpg`).
-6. Garantir que o hero permaneça com prioridade alta (sem `loading="lazy"`, adicionar `fetchPriority="high"`).
+### 1. Header (`src/components/Header.tsx`)
+- Remover o `-mr-2` do botão hambúrguer e dar um padding direito consistente.
+- Reduzir levemente o tamanho do bloco do logo no mobile (gap menor, texto `Guarus` opcional em telas muito estreitas) para garantir respiro.
+- Garantir `aria-label` e área de toque mínima 44px.
 
-### Validação
-- Reabrir a home e a `/admin` no preview mobile e desktop, conferir que todas as imagens carregam sem quebra.
-- Conferir tamanho final via `du -sh src/assets public`.
+### 2. Overflow horizontal global (`src/index.css`)
+- Adicionar no `@layer base`:
+  ```css
+  html, body { overflow-x: hidden; }
+  body { max-width: 100vw; }
+  ```
+- Isso elimina o "arrasta para o lado" sem afetar scroll vertical.
 
-### Fora de escopo
-- Imagens dinâmicas vindas do Supabase Storage (galeria editada via admin) — essas são responsabilidade do upload; não alteramos aqui.
+### 3. Hero (`src/components/Hero.tsx`)
+- A `section` já tem `overflow-hidden`; confirmar que o `scale-105` da imagem não está vazando (o pai tem `overflow-hidden`, então ok). Sem mudança a menos que persista.
+- Garantir que as partículas (`ParticlesBackground`) estejam dentro de container com `overflow-hidden`.
+
+### 4. Validação
+- Abrir preview em viewport 390×844 e 360×800.
+- Verificar:
+  - Ícones do header totalmente visíveis com folga da borda.
+  - Sem scroll horizontal (tentar arrastar).
+  - Menu mobile abre normalmente e cobre toda a largura.
+
+## Fora de escopo
+- Reorganizar links de navegação ou rever hierarquia visual do header (apenas ajuste de corte/overflow).
+- Mudanças de cor, tipografia ou conteúdo.
