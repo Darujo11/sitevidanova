@@ -1,6 +1,20 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  SidebarFooter,
+  SidebarProvider,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar";
 import { LayoutDashboard, BookOpen, Image, FileText, Settings, LogOut, Home } from "lucide-react";
 import { toast } from "sonner";
 
@@ -12,9 +26,11 @@ const navItems = [
   { to: "/admin/conteudo", label: "Conteúdo do Site", icon: Settings },
 ];
 
-const AdminLayout = () => {
+const AdminSidebar = () => {
   const { signOut } = useAuth();
   const navigate = useNavigate();
+  const { state } = useSidebar();
+  const collapsed = state === "collapsed";
 
   const handleLogout = async () => {
     await signOut();
@@ -23,41 +39,64 @@ const AdminLayout = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-muted/20">
-      <aside className="w-64 bg-card border-r border-border flex flex-col">
-        <div className="p-6 border-b border-border">
-          <h2 className="font-display font-bold text-lg">Admin · Vida Nova</h2>
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="p-4 border-b border-sidebar-border">
+        {!collapsed && <h2 className="font-display font-bold text-base">Admin · Vida Nova</h2>}
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {navItems.map((item) => (
+                <SidebarMenuItem key={item.to}>
+                  <SidebarMenuButton asChild tooltip={item.label}>
+                    <NavLink
+                      to={item.to}
+                      end={item.end}
+                      className={({ isActive }) =>
+                        `flex items-center gap-3 ${isActive ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium" : ""}`
+                      }
+                    >
+                      <item.icon className="h-4 w-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="p-2 border-t border-sidebar-border space-y-1">
+        <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => navigate("/")}>
+          <Home className="h-4 w-4 mr-2" />
+          {!collapsed && <span>Ver site</span>}
+        </Button>
+        <Button variant="ghost" size="sm" className="w-full justify-start text-destructive" onClick={handleLogout}>
+          <LogOut className="h-4 w-4 mr-2" />
+          {!collapsed && <span>Sair</span>}
+        </Button>
+      </SidebarFooter>
+    </Sidebar>
+  );
+};
+
+const AdminLayout = () => {
+  return (
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full bg-muted/20">
+        <AdminSidebar />
+        <div className="flex-1 flex flex-col min-w-0">
+          <header className="h-14 flex items-center gap-2 border-b border-border bg-card px-3 sticky top-0 z-30">
+            <SidebarTrigger />
+            <span className="font-display font-semibold text-sm md:text-base">Admin · Vida Nova</span>
+          </header>
+          <main className="flex-1 p-4 md:p-8 overflow-auto">
+            <Outlet />
+          </main>
         </div>
-        <nav className="flex-1 p-3 space-y-1">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted"
-                }`
-              }
-            >
-              <item.icon className="w-4 h-4" />
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="p-3 border-t border-border space-y-1">
-          <Button variant="ghost" className="w-full justify-start" onClick={() => navigate("/")}>
-            <Home className="w-4 h-4 mr-2" /> Ver site
-          </Button>
-          <Button variant="ghost" className="w-full justify-start text-destructive" onClick={handleLogout}>
-            <LogOut className="w-4 h-4 mr-2" /> Sair
-          </Button>
-        </div>
-      </aside>
-      <main className="flex-1 p-8 overflow-auto">
-        <Outlet />
-      </main>
-    </div>
+      </div>
+    </SidebarProvider>
   );
 };
 
