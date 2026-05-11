@@ -195,6 +195,20 @@ const Header = () => {
                   {link.label}
                 </a>
               ))}
+              {user ? (
+                <>
+                  <Link to="/biblia/minha" onClick={() => setIsOpen(false)} className="text-foreground hover:text-primary py-2 text-lg flex items-center gap-2">
+                    <BookmarkCheck className="h-4 w-4" /> Minha Bíblia
+                  </Link>
+                  <button onClick={() => { signOut(); setIsOpen(false); }} className="text-left text-foreground hover:text-primary py-2 text-lg flex items-center gap-2">
+                    <LogOut className="h-4 w-4" /> Sair
+                  </button>
+                </>
+              ) : (
+                <Link to="/auth" onClick={() => setIsOpen(false)} className="text-foreground hover:text-primary py-2 text-lg flex items-center gap-2">
+                  <LogIn className="h-4 w-4" /> Entrar
+                </Link>
+              )}
               <Button
                 onClick={() => handleNav({ href: "#contato" })}
                 className="mt-4 w-full bg-primary hover:bg-primary/90 text-primary-foreground"
