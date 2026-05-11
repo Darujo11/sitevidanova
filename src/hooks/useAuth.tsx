@@ -67,9 +67,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signInWithGoogle = async () => {
+    const isProd = window.location.hostname.endsWith("vidanovaguarus.com.br");
+    const redirectTo = isProd
+      ? "https://www.vidanovaguarus.com.br"
+      : window.location.origin;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo },
     });
     return { error };
   };
