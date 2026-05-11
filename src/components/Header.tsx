@@ -19,6 +19,8 @@ const navLinks = [
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -28,12 +30,18 @@ const Header = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-    }
+  const handleNav = (link: { href: string; route?: boolean }) => {
     setIsOpen(false);
+    if (link.route) {
+      navigate(link.href);
+      return;
+    }
+    if (location.pathname !== "/") {
+      navigate("/" + link.href);
+      return;
+    }
+    const element = document.querySelector(link.href);
+    if (element) element.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
