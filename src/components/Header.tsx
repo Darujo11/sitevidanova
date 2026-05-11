@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useNavigate, useLocation } from "react-router-dom";
 
 const navLinks = [
   { href: "#inicio", label: "Início" },
@@ -9,6 +10,7 @@ const navLinks = [
   { href: "#cultos", label: "Cultos" },
   { href: "#ministerios", label: "Ministérios" },
   { href: "#galeria", label: "Galeria" },
+  { href: "/palavra-do-dia", label: "Palavra do Dia", route: true },
   { href: "#oracao", label: "Oração" },
   { href: "#localizacao", label: "Localização" },
   { href: "#contato", label: "Contato" },
