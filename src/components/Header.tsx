@@ -59,7 +59,7 @@ const Header = () => {
             href="#inicio"
             onClick={(e) => {
               e.preventDefault();
-              scrollToSection("#inicio");
+              handleNav({ href: "#inicio" });
             }}
             className="flex items-center gap-3"
             initial={{ opacity: 0, x: -20 }}
@@ -89,7 +89,7 @@ const Header = () => {
                 href={link.href}
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToSection(link.href);
+                  handleNav(link);
                 }}
                 className={`text-sm font-medium transition-colors hover:text-primary ${
                   scrolled ? "text-foreground" : "text-primary-foreground"
@@ -107,7 +107,7 @@ const Header = () => {
               transition={{ duration: 0.5, delay: 0.6 }}
             >
               <Button
-                onClick={() => scrollToSection("#contato")}
+                onClick={() => handleNav({ href: "#contato" })}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-golden"
               >
                 Fale Conosco
@@ -146,7 +146,7 @@ const Header = () => {
                   href={link.href}
                   onClick={(e) => {
                     e.preventDefault();
-                    scrollToSection(link.href);
+                    handleNav(link);
                   }}
                   className="text-foreground hover:text-primary transition-colors py-2 text-lg"
                 >
@@ -154,7 +154,7 @@ const Header = () => {
                 </a>
               ))}
               <Button
-                onClick={() => scrollToSection("#contato")}
+                onClick={() => handleNav({ href: "#contato" })}
                 className="mt-4 w-full bg-primary hover:bg-primary/90 text-primary-foreground"
               >
                 Fale Conosco
