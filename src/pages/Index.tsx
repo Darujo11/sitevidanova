@@ -3,7 +3,7 @@ import Hero from "@/components/Hero";
 import DailyVerse from "@/components/DailyVerse";
 import About from "@/components/About";
 import Schedule from "@/components/Schedule";
-import MediaSection from "@/components/MediaSection";
+
 import Ministries from "@/components/Ministries";
 import Gallery from "@/components/Gallery";
 import PrayerRequest from "@/components/PrayerRequest";
@@ -25,8 +25,6 @@ const Index = () => {
         <SectionDivider variant="simple" />
         <Schedule />
         <SectionDivider variant="ornament" />
-        <MediaSection />
-        <SectionDivider variant="simple" />
         <Ministries />
         <SectionDivider variant="ornament" />
         <Gallery />
