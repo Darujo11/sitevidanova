@@ -1,126 +1,86 @@
+# Plano: Pré-popular Admin + Live Preview do Conteúdo
 
-## CMS Igreja Vida Nova — Conexão manual com Supabase externo
+## Objetivo
 
-Você vai conectar o projeto Supabase `xuvhkvcmigxnqktgmnui` manualmente. Eu adiciono as chaves no código e te entrego todo o SQL para você rodar no painel do Supabase (SQL Editor). Depois construo o painel admin e integro todas as seções.
-
----
-
-### Etapa 1 — Configurar cliente Supabase no código
-
-- Instalar `@supabase/supabase-js`
-- Criar `src/integrations/supabase/client.ts` com URL e publishable key (no código mesmo, já que é chave pública)
-- Criar `src/integrations/supabase/types.ts` com os tipos das tabelas
-
-### Etapa 2 — SQL que VOCÊ vai rodar no Supabase
-
-Vou te entregar 1 bloco SQL completo para colar no **SQL Editor** do Supabase. Ele cria:
-
-**Tabelas:**
-- `profiles` — dados do usuário admin (id, email, nome)
-- `user_roles` — papéis (`admin`) — separado por segurança
-- `daily_words` — palavras do dia (título, conteúdo, imagem, data, publicada)
-- `gallery_images` — imagens da galeria (url, título, ordem)
-- `site_content` — textos editáveis do site (chave/valor JSON por seção: hero, about, ministries, contact, location, schedule)
-- `posts` — postagens/eventos (título, conteúdo, imagem, data, tipo: post/evento)
-
-**Função de segurança:**
-- `has_role(user_id, role)` SECURITY DEFINER — evita recursão em RLS
-
-**RLS Policies:**
-- Leitura pública em `daily_words`, `gallery_images`, `site_content`, `posts` (apenas publicados)
-- Escrita apenas para `admin` em todas as tabelas
-- `profiles` e `user_roles` apenas para o próprio usuário e admin
-
-**Storage Buckets:**
-- `gallery` (público) — imagens da galeria
-- `daily-words` (público) — imagens das palavras do dia
-- `posts` (público) — imagens das postagens
-
-**Trigger:**
-- Auto-criar `profile` ao registrar usuário em `auth.users`
-
-**Seed inicial:**
-- Inserir conteúdo atual do site em `site_content` (textos do Hero, About, etc.)
-- Migrar as 5 imagens da galeria atual + os 20 versículos atuais como `daily_words`
-
-### Etapa 3 — Criar usuário admin
-
-Após rodar o SQL, você cria o admin assim:
-1. No painel Supabase → **Authentication → Users → Add user** (email + senha)
-2. No **SQL Editor**, rodar:
-   ```sql
-   INSERT INTO user_roles (user_id, role)
-   VALUES ('<UUID_DO_USUÁRIO>', 'admin');
-   ```
-
-### Etapa 4 — Página pública `/palavra-do-dia`
-
-- Lista todas as palavras publicadas, ordenadas da mais recente para a mais antiga
-- Card com imagem, título, trecho, data
-- Click abre página `/palavra-do-dia/:id` com conteúdo completo
-- Link adicionado no menu do Header
-
-### Etapa 5 — Autenticação admin
-
-- Página `/auth` (login com email/senha)
-- Hook `useAuth` com listener `onAuthStateChange`
-- Guard de rota: `/admin/*` redireciona para `/auth` se não logado ou não-admin
-
-### Etapa 6 — Painel administrativo `/admin`
-
-Layout com sidebar (shadcn `Sidebar`) e as seções:
-
-1. **Dashboard** — resumo (qtd palavras, posts, imagens)
-2. **Palavra do Dia** — listar / criar / editar / publicar / excluir / upload de imagem
-3. **Galeria** — listar / fazer upload de novas imagens / reordenar / excluir / editar título
-4. **Postagens & Eventos** — CRUD com upload de imagem e tipo (post ou evento)
-5. **Conteúdo do Site** — formulários para editar textos de cada seção:
-   - Hero (título, subtítulo, CTA)
-   - Sobre (título, parágrafos)
-   - Ministérios (título, descrição de cada um)
-   - Programação (horários)
-   - Localização (endereço, mapa)
-   - Contato (telefones, e-mail, redes)
-   - Footer
-6. **Sair**
-
-### Etapa 7 — Tornar todas as seções dinâmicas
-
-Refatorar componentes existentes para ler de `site_content` em vez de strings hardcoded:
-- `Hero.tsx`, `About.tsx`, `Ministries.tsx`, `Schedule.tsx`, `Location.tsx`, `Contact.tsx`, `Footer.tsx`, `DailyVerse.tsx`, `Gallery.tsx`
-
-Hook `useSiteContent(section)` com React Query + cache.
+1. Trazer para o painel `/admin` o conteúdo que **já aparece** no site (Galeria, Postagens/Eventos e textos das seções), permitindo editar ou remover.
+2. Em **Conteúdo do Site**, mostrar uma **pré-visualização ao vivo** ao lado do formulário, refletindo o que está sendo editado em tempo real.
 
 ---
 
-### Detalhes técnicos
+## Parte 1 — Seed do conteúdo atual no Supabase
 
-- **Stack adicionada:** `@supabase/supabase-js`, React Query (já existe), React Hook Form + Zod para formulários do admin
-- **Upload de imagem:** componente reutilizável que envia para o bucket correto e devolve a URL pública
-- **Editor de texto:** `textarea` simples (se quiser rich text com negrito/listas, posso usar Tiptap — diga se quer)
-- **Roteamento:** novas rotas em `App.tsx`:
-  - `/palavra-do-dia` (pública)
-  - `/palavra-do-dia/:id` (pública)
-  - `/auth` (pública)
-  - `/admin` (protegida) com sub-rotas
+Criar um script SQL único (`supabase-seed-existing.sql`) com os dados hoje hardcoded nos componentes. O usuário roda uma vez no SQL Editor.
 
-### O que você faz manualmente
+**Galeria** (`gallery_images`): 5 fotos atuais (`foto-1.jpg` a `foto-5.jpg`).
+- Como são imports locais do Vite, o seed apontará para os arquivos públicos. Vamos copiar `src/assets/gallery/foto-*.jpg` para `public/gallery/` para que tenham URL pública (`/gallery/foto-1.jpg`) e o seed possa referenciá-las. Assim aparecem no admin como editáveis/removíveis.
 
-1. Rodar o SQL que vou te entregar (1 bloco único, copy/paste no SQL Editor)
-2. Criar o usuário admin no painel Authentication
-3. Rodar o `INSERT INTO user_roles` com o UUID gerado
+**Postagens/Eventos** (`posts`): hoje não há posts hardcoded no site, então nada a semear aqui — a tela de admin já lista os posts existentes do banco. (Se quiser, posso criar 2 posts de exemplo.)
 
-### O que eu faço
+**Conteúdo do Site** (`site_content`): inserir as seções com o texto atual:
+- `hero`: verse, title, highlight ("Novo de Deus"), subtitle, cta_primary, cta_secondary
+- `about`: eyebrow, title, paragraph1, paragraph2, mission, vision, values
+- `schedule`: eyebrow, title, subtitle, items (Domingo 19h30 / Quarta 19h30), note
+- `ministries`: eyebrow, title, subtitle, items (6 ministérios)
+- `location`: eyebrow, title, subtitle, address, maps_url, schedule_text, verse, verse_ref
+- `contact`: eyebrow, title, subtitle, address, email, phone, whatsapp, welcome_title, welcome_text
+- `footer`: description, copyright
 
-Tudo o resto: cliente Supabase, tipos, páginas, painel admin, refatoração das seções, uploads, autenticação, guards de rota.
+> Os campos do `AdminConteudo` serão expandidos para refletir todos os campos acima (não só os 3-4 atuais).
 
 ---
 
-### Sugestão de execução em fases
+## Parte 2 — Refatorar componentes para ler do Supabase
 
-Para reduzir risco, sugiro implementar em 2 fases:
+Os componentes hoje usam strings hardcoded. Vamos transformar em **dinâmicos com fallback**, igual já é feito no `Gallery.tsx` e `DailyVerse.tsx`:
 
-- **Fase 1 (este loop):** conexão + auth + Palavra do Dia (página pública + admin) + Galeria admin
-- **Fase 2 (próximo loop):** Postagens/Eventos + edição de textos do site
+- `Hero.tsx`, `About.tsx`, `Schedule.tsx`, `Ministries.tsx`, `Location.tsx`, `Contact.tsx`, `Footer.tsx`
+- Cada um lê sua linha de `site_content` via um hook compartilhado `useSiteContent(section)` (cache simples em memória / React Query opcional).
+- Se a seção não existir no banco, mantém o texto atual como fallback (sem quebrar nada).
 
-Se preferir tudo de uma vez, também consigo — só vai ser uma resposta longa.
+---
+
+## Parte 3 — Pré-visualização ao vivo em `/admin/conteudo`
+
+Reescrever `AdminConteudo.tsx` em layout **2 colunas**:
+
+```text
++----------------------------+----------------------------+
+| Tabs (Hero, Sobre, ...)    |  Preview ao vivo           |
+| Formulário com todos       |  Renderiza o componente    |
+| os campos da seção         |  real com os dados do      |
+| [Salvar]                   |  formulário (state)        |
++----------------------------+----------------------------+
+```
+
+- O preview usa o **mesmo componente público** (`Hero`, `About`, etc.) recebendo `data` por prop opcional. Quando vier a prop, ignora o fetch e usa os valores locais — assim o preview reflete instantaneamente o que está no formulário, antes de salvar.
+- Wrapper `<div className="scale-50 origin-top-left ...">` para encolher e caber ao lado do formulário, com scroll interno.
+- Botão "Salvar" persiste no Supabase; botão "Descartar" recarrega do banco.
+
+---
+
+## Parte 4 — Galeria já vem populada
+
+`AdminGaleria` já lista o que está na tabela `gallery_images`. Após o seed da Parte 1, as 5 fotos atuais aparecem listadas com botões de editar/remover. Nenhuma mudança de código necessária aqui além de garantir que o seed rode.
+
+---
+
+## Detalhes técnicos
+
+- **Arquivos a editar**:
+  - `src/components/{Hero,About,Schedule,Ministries,Location,Contact,Footer}.tsx` — aceitar prop `data` opcional + ler de `useSiteContent` quando ausente.
+  - `src/hooks/useSiteContent.ts` — novo hook.
+  - `src/pages/admin/AdminConteudo.tsx` — reescrita com layout 2 colunas, formulário expandido por seção e preview embutido.
+- **Arquivos a criar**:
+  - `public/gallery/foto-1.jpg`...`foto-5.jpg` (cópia dos assets para servir via URL pública).
+  - `supabase-seed-existing.sql` — INSERTs para `gallery_images` e `site_content`.
+- **Sem mudança de schema** — as tabelas `site_content` (data jsonb) e `gallery_images` já existem.
+
+---
+
+## Passos do usuário após implementação
+
+1. Abrir `supabase-seed-existing.sql` e executar no SQL Editor do Supabase.
+2. Acessar `/admin/galeria` → as 5 fotos já estão lá, prontas pra trocar/remover.
+3. Acessar `/admin/conteudo` → editar qualquer seção e ver o resultado ao vivo na coluna direita.
+
+Quer que eu inclua também 2-3 postagens de exemplo no seed para você ver como ficam listadas?
