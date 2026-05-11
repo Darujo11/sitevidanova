@@ -36,7 +36,7 @@ const Contact = () => {
 
     if (!result.success) {
       const newErrors: { [key: string]: string } = {};
-      result.error.errors.forEach((error) => {
+      result.error.issues.forEach((error) => {
         if (error.path[0]) {
           newErrors[error.path[0] as string] = error.message;
         }
