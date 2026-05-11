@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
-// Import gallery images
 import foto1 from "@/assets/gallery/foto-1.jpg";
 import foto2 from "@/assets/gallery/foto-2.jpg";
 import foto3 from "@/assets/gallery/foto-3.jpg";
@@ -15,7 +15,7 @@ interface GalleryImage {
   title: string;
 }
 
-const galleryImages: GalleryImage[] = [
+const fallbackImages: GalleryImage[] = [
   { src: foto1, alt: "Culto de adoração", title: "Culto de Adoração" },
   { src: foto2, alt: "Momento de louvor", title: "Momento de Louvor" },
   { src: foto3, alt: "Nossa comunidade", title: "Nossa Comunidade" },
@@ -25,6 +25,22 @@ const galleryImages: GalleryImage[] = [
 
 const Gallery = () => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [galleryImages, setGalleryImages] = useState<GalleryImage[]>(fallbackImages);
+
+  useEffect(() => {
+    supabase
+      .from("gallery_images")
+      .select("*")
+      .order("sort_order")
+      .order("created_at", { ascending: false })
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setGalleryImages(
+            data.map((g: any) => ({ src: g.image_url, alt: g.alt || g.title || "", title: g.title || "" }))
+          );
+        }
+      });
+  }, []);
 
   const openLightbox = (index: number) => setSelectedIndex(index);
   const closeLightbox = () => setSelectedIndex(null);
