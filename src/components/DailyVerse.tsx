@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ArrowRight } from "lucide-react";
 import { useMemo } from "react";
+import { Link } from "react-router-dom";
 
 const verses = [
   { text: "Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.", ref: "João 3:16" },
@@ -112,6 +113,13 @@ const DailyVerse = () => {
             transition={{ duration: 0.8, delay: 0.7 }}
             className="mt-8 mx-auto w-24 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent"
           />
+
+          <Link
+            to="/palavra-do-dia"
+            className="inline-flex items-center gap-2 mt-8 text-primary hover:text-primary/80 font-medium text-sm transition-colors"
+          >
+            Ver todas as palavras <ArrowRight className="w-4 h-4" />
+          </Link>
         </motion.div>
       </div>
     </section>
