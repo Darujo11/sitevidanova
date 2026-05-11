@@ -4,8 +4,8 @@ import pkg from "../../package.json";
 
 const fallback = {
   description: "Uma igreja para viver o novo de Deus. Venha fazer parte da nossa família.",
-  facebook_url: "#",
-  instagram_url: "#",
+  facebook_url: "https://www.facebook.com/guarus.vng.9/",
+  instagram_url: "https://www.instagram.com/vng_guarus?igsh=Mjg0YjkyM21hM2lu",
   youtube_url: "#",
 };
 
