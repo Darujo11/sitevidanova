@@ -72,7 +72,7 @@ const Header = () => {
               e.preventDefault();
               handleNav({ href: "#inicio" });
             }}
-            className="flex items-center gap-2 sm:gap-3"
+            className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
@@ -82,11 +82,11 @@ const Header = () => {
                 V
               </span>
             </div>
-            <div className="block">
-              <p className={`font-display font-semibold text-base sm:text-lg leading-tight ${scrolled ? 'text-foreground' : 'text-primary-foreground'}`}>
+            <div className="block min-w-0">
+              <p className={`font-display font-semibold text-sm sm:text-lg leading-tight truncate ${scrolled ? 'text-foreground' : 'text-primary-foreground'}`}>
                 Vida Nova
               </p>
-              <p className={`text-[11px] sm:text-xs ${scrolled ? 'text-muted-foreground' : 'text-primary-foreground/80'}`}>
+              <p className={`text-[10px] sm:text-xs truncate ${scrolled ? 'text-muted-foreground' : 'text-primary-foreground/80'}`}>
                 Guarus
               </p>
             </div>
@@ -158,18 +158,18 @@ const Header = () => {
           </nav>
 
           {/* Mobile actions */}
-          <div className="lg:hidden flex items-center gap-1">
+          <div className="lg:hidden flex items-center gap-0 shrink-0">
             {user ? (
-              <Button variant="ghost" size="icon" onClick={() => navigate("/biblia/minha")} className={scrolled ? "text-foreground" : "text-primary-foreground hover:bg-white/10"} aria-label="Minha conta">
+              <Button variant="ghost" size="icon" onClick={() => navigate("/biblia/minha")} className={`h-10 w-10 ${scrolled ? "text-foreground" : "text-primary-foreground hover:bg-white/10"}`} aria-label="Minha conta">
                 <User className="h-5 w-5" />
               </Button>
             ) : (
-              <Button variant="ghost" size="icon" onClick={() => navigate("/auth")} className={scrolled ? "text-foreground" : "text-primary-foreground hover:bg-white/10"} aria-label="Entrar">
+              <Button variant="ghost" size="icon" onClick={() => navigate("/auth")} className={`h-10 w-10 ${scrolled ? "text-foreground" : "text-primary-foreground hover:bg-white/10"}`} aria-label="Entrar">
                 <LogIn className="h-5 w-5" />
               </Button>
             )}
             <button
-              className="p-2 -mr-2"
+              className="h-11 w-11 inline-flex items-center justify-center"
               onClick={() => setIsOpen(!isOpen)}
               aria-label="Toggle menu"
             >
