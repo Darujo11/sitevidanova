@@ -79,7 +79,7 @@ const SectionDivider = ({ variant = 'simple', className }: SectionDividerProps) 
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.6 }}
-      className={cn("py-8", className)}
+      className={cn("py-4 md:py-8", className)}
     >
       {renderDivider()}
     </motion.div>
