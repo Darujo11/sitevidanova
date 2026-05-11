@@ -1,24 +1,27 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, ChevronLeft, ChevronRight, Copy, BookOpen, Search, Palette, Check, Home } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Copy, BookOpen, Search, Palette, Check, Home, Star, StickyNote, Trash2, BookmarkCheck } from "lucide-react";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { useReaderTheme, READER_THEMES } from "@/lib/bible/use-reader-theme";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useBibleVersion, type BibleVersion } from "@/lib/bible/use-version";
 import { getCachedBooks, getCachedChapter, loadBooks, loadChapter } from "@/lib/bible/chapter-cache";
 import type { BibleBook, ChapterPayload } from "@/lib/bible/api";
+import { useFavorites } from "@/lib/bible/use-favorites";
+import { useHighlights, HIGHLIGHT_BG, HIGHLIGHT_DOT, type HighlightColor, type BibleHighlight } from "@/lib/bible/use-highlights";
+import { useAuth } from "@/hooks/useAuth";
 
 const VERSION_LABEL: Record<BibleVersion, string> = { nvi: "NVI", acf: "ACF", aa: "ARA" };
 
@@ -73,9 +76,14 @@ const Biblia = () => {
           <Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
             <Home className="h-4 w-4" /> Voltar ao site
           </Link>
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-primary" />
-            <span className="font-display font-semibold">Bíblia</span>
+          <div className="flex items-center gap-3">
+            <Link to="/biblia/minha" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors">
+              <BookmarkCheck className="h-4 w-4" /> <span className="hidden sm:inline">Minha Bíblia</span>
+            </Link>
+            <div className="flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-primary" />
+              <span className="font-display font-semibold">Bíblia</span>
+            </div>
           </div>
         </div>
       </header>
@@ -83,11 +91,8 @@ const Biblia = () => {
       <main className="container px-4 sm:px-6 py-6 md:py-10 max-w-4xl mx-auto">
         {!livro && (
           <BookListView
-            books={books}
-            error={booksError}
-            search={search}
-            onSearch={setSearch}
-            onOpen={openBook}
+            books={books} error={booksError} search={search}
+            onSearch={setSearch} onOpen={openBook}
             onRetry={() => {
               setBooksError(null);
               loadBooks().then(setBooks).catch((e) => setBooksError(e?.message ?? "Erro"));
@@ -97,18 +102,14 @@ const Biblia = () => {
 
         {livro && !capNum && currentBook && (
           <ChapterGridView
-            book={currentBook}
-            onBack={goHome}
+            book={currentBook} onBack={goHome}
             onOpen={(c) => openChapter(currentBook.abbrev.pt, c)}
           />
         )}
 
         {livro && capNum && currentBook && (
           <ChapterReaderView
-            book={currentBook}
-            chapter={capNum}
-            version={version}
-            setVersion={setVersion}
+            book={currentBook} chapter={capNum} version={version} setVersion={setVersion}
             onBackToBook={() => setParams({ livro: currentBook.abbrev.pt })}
             onPrev={() => capNum > 1 && openChapter(currentBook.abbrev.pt, capNum - 1)}
             onNext={() => capNum < currentBook.chapters && openChapter(currentBook.abbrev.pt, capNum + 1)}
@@ -283,6 +284,16 @@ function ChapterGridView({
 
 /* ---------------- Leitor de capítulo ---------------- */
 
+type SelectionPayload = {
+  verseNumber: number;
+  start: number;
+  end: number;
+  text: string;
+  rect: { x: number; y: number };
+};
+
+const COLORS: HighlightColor[] = ["gold", "blue", "green", "rose"];
+
 function ChapterReaderView({
   book, chapter, version, setVersion, onBackToBook, onPrev, onNext,
 }: {
@@ -296,9 +307,18 @@ function ChapterReaderView({
 }) {
   const abbrev = book.abbrev.pt;
   const { theme, setTheme } = useReaderTheme();
+  const { user } = useAuth();
   const [data, setData] = useState<ChapterPayload | null>(() => getCachedChapter(version, abbrev, chapter));
   const [loading, setLoading] = useState(!data);
   const [error, setError] = useState<string | null>(null);
+
+  const { isFavorite, toggle: toggleFav } = useFavorites();
+  const { getForVerse, create: createHl, update: updateHl, remove: removeHl } = useHighlights();
+
+  const [sel, setSel] = useState<SelectionPayload | null>(null);
+  const [activeHl, setActiveHl] = useState<BibleHighlight | null>(null);
+  const [noteText, setNoteText] = useState("");
+  const articleRef = useRef<HTMLElement | null>(null);
 
   const fetchIt = useMemo(
     () => () => {
@@ -341,6 +361,106 @@ function ChapterReaderView({
     night: "bg-[hsl(222_30%_10%)] text-[hsl(40_15%_85%)]",
   };
 
+  const chapFav = isFavorite("chapter", version, abbrev, chapter, null);
+
+  // Detecta seleção dentro do article
+  const handleMouseUp = () => {
+    setTimeout(() => {
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed || !articleRef.current) {
+        setSel(null);
+        return;
+      }
+      const range = selection.getRangeAt(0);
+      // Encontra o <li data-verse=...> que contém a seleção
+      let node: Node | null = range.commonAncestorContainer;
+      while (node && !(node instanceof HTMLElement && node.dataset.verse)) {
+        node = node.parentNode;
+      }
+      if (!node) { setSel(null); return; }
+      const li = node as HTMLElement;
+      const verseNumber = Number(li.dataset.verse);
+      const textHost = li.querySelector<HTMLElement>("[data-verse-text]");
+      if (!textHost) { setSel(null); return; }
+
+      // Calcula offset somando textContent até atingir o range start/end
+      const fullText = textHost.textContent ?? "";
+      const tmpRange = document.createRange();
+      tmpRange.selectNodeContents(textHost);
+      try {
+        tmpRange.setEnd(range.startContainer, range.startOffset);
+      } catch { setSel(null); return; }
+      const start = tmpRange.toString().length;
+      const selectedText = selection.toString();
+      const end = start + selectedText.length;
+      if (end <= start || end > fullText.length) { setSel(null); return; }
+
+      const rect = range.getBoundingClientRect();
+      setSel({
+        verseNumber,
+        start,
+        end,
+        text: selectedText,
+        rect: { x: rect.left + rect.width / 2, y: rect.top },
+      });
+    }, 0);
+  };
+
+  const closeSel = () => {
+    setSel(null);
+    window.getSelection()?.removeAllRanges();
+  };
+
+  const applyColor = async (color: HighlightColor) => {
+    if (!sel) return;
+    if (!user) {
+      toast("Faça login para destacar versículos");
+      return;
+    }
+    await createHl({
+      version, abbrev, book_name: book.name, chapter,
+      verse_number: sel.verseNumber, start_offset: sel.start, end_offset: sel.end,
+      selected_text: sel.text, color,
+    });
+    closeSel();
+    toast.success("Destaque salvo ✨");
+  };
+
+  const favoriteVerse = async () => {
+    if (!sel || !data) return;
+    await toggleFav({
+      kind: "verse", version, abbrev, book_name: book.name, chapter,
+      number: sel.verseNumber, text_snippet: sel.text || data.verses.find((v) => v.number === sel.verseNumber)?.text || null,
+    });
+    closeSel();
+  };
+
+  const openNoteFromSel = async () => {
+    if (!sel) return;
+    if (!user) { toast("Faça login para anotar"); return; }
+    // Cria destaque dourado e abre dialog para editar nota
+    const created = await createHl({
+      version, abbrev, book_name: book.name, chapter,
+      verse_number: sel.verseNumber, start_offset: sel.start, end_offset: sel.end,
+      selected_text: sel.text, color: "gold", note: "",
+    });
+    closeSel();
+    if (created) { setActiveHl(created); setNoteText(""); }
+  };
+
+  const saveNote = async () => {
+    if (!activeHl) return;
+    await updateHl(activeHl.id, { note: noteText.trim() || null });
+    setActiveHl(null);
+    toast.success("Nota salva 📝");
+  };
+
+  const deleteHl = async () => {
+    if (!activeHl) return;
+    await removeHl(activeHl.id);
+    setActiveHl(null);
+  };
+
   return (
     <section className={cn("rounded-lg p-4 -mx-4", themeBg[theme])}>
       <div className="sticky top-14 z-30 -mx-4 px-4 py-3 mb-5 bg-background/95 backdrop-blur border-b border-border">
@@ -361,6 +481,16 @@ function ChapterReaderView({
                 <TabsTrigger value="aa" className="h-6 px-2.5 text-[11px]">ARA</TabsTrigger>
               </TabsList>
             </Tabs>
+            <Button
+              variant="ghost" size="sm" className="h-8 px-2"
+              onClick={() => toggleFav({
+                kind: "chapter", version, abbrev, book_name: book.name, chapter,
+              })}
+              aria-label="Favoritar capítulo"
+              title={chapFav ? "Remover capítulo dos favoritos" : "Favoritar capítulo"}
+            >
+              <Star className={cn("h-3.5 w-3.5", chapFav && "fill-primary text-primary")} />
+            </Button>
             <Button variant="ghost" size="sm" className="h-8 px-2" onClick={copyChapter} aria-label="Copiar capítulo">
               <Copy className="h-3.5 w-3.5" />
             </Button>
@@ -388,9 +518,7 @@ function ChapterReaderView({
 
       {loading && !data && (
         <div className="space-y-3">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-5 w-full" />
-          ))}
+          {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-5 w-full" />)}
         </div>
       )}
 
@@ -402,20 +530,26 @@ function ChapterReaderView({
       )}
 
       {data && (
-        <article>
+        <article ref={articleRef} onMouseUp={handleMouseUp} onTouchEnd={handleMouseUp}>
           <ol className="space-y-3">
-            {data.verses.map((v) => (
-              <li
-                key={v.number}
-                id={`v${v.number}`}
-                className="font-display text-base md:text-lg leading-relaxed scroll-mt-32"
-              >
-                <sup className="text-primary text-xs font-sans font-semibold mr-1.5 align-super select-none">
-                  {v.number}
-                </sup>
-                {v.text}
-              </li>
-            ))}
+            {data.verses.map((v) => {
+              const verseHls = getForVerse(version, abbrev, chapter, v.number);
+              return (
+                <li
+                  key={v.number}
+                  id={`v${v.number}`}
+                  data-verse={v.number}
+                  className="font-display text-base md:text-lg leading-relaxed scroll-mt-32"
+                >
+                  <sup className="text-primary text-xs font-sans font-semibold mr-1.5 align-super select-none">
+                    {v.number}
+                  </sup>
+                  <span data-verse-text>
+                    <RenderVerseText text={v.text} highlights={verseHls} onClickHl={(h) => { setActiveHl(h); setNoteText(h.note ?? ""); }} />
+                  </span>
+                </li>
+              );
+            })}
           </ol>
         </article>
       )}
@@ -434,6 +568,132 @@ function ChapterReaderView({
           ← Todos os livros
         </Link>
       </p>
+
+      {/* Floating selection menu */}
+      {sel && (
+        <div
+          className="fixed z-50 -translate-x-1/2 -translate-y-full"
+          style={{ left: sel.rect.x, top: Math.max(60, sel.rect.y - 8) }}
+        >
+          <div className="bg-popover text-popover-foreground border border-border rounded-full shadow-lg flex items-center gap-1 px-2 py-1.5">
+            {COLORS.map((c) => (
+              <button
+                key={c}
+                onClick={() => applyColor(c)}
+                className={cn("h-6 w-6 rounded-full ring-1 ring-border hover:scale-110 transition-transform", HIGHLIGHT_DOT[c])}
+                aria-label={`Destacar com ${c}`}
+                title={`Destacar`}
+              />
+            ))}
+            <span className="w-px h-5 bg-border mx-1" />
+            <Button size="sm" variant="ghost" className="h-7 px-2" onClick={openNoteFromSel} title="Adicionar nota">
+              <StickyNote className="h-3.5 w-3.5" />
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7 px-2" onClick={favoriteVerse} title="Favoritar versículo">
+              <Star className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Highlight detail dialog */}
+      <Dialog open={!!activeHl} onOpenChange={(o) => !o && setActiveHl(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {activeHl && <>Destaque · {book.name} {chapter}:{activeHl.verse_number}</>}
+            </DialogTitle>
+          </DialogHeader>
+
+          {activeHl && (
+            <div className="space-y-4">
+              <p className="text-sm italic p-3 rounded bg-muted/50">"{activeHl.selected_text}"</p>
+
+              <div>
+                <p className="text-xs text-muted-foreground mb-1.5">Cor</p>
+                <div className="flex items-center gap-2">
+                  {COLORS.map((c) => (
+                    <button
+                      key={c}
+                      onClick={() => updateHl(activeHl.id, { color: c })}
+                      className={cn(
+                        "h-8 w-8 rounded-full ring-1 ring-border transition-transform hover:scale-110",
+                        HIGHLIGHT_DOT[c],
+                        activeHl.color === c && "ring-2 ring-primary",
+                      )}
+                      aria-label={c}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs text-muted-foreground mb-1.5">Nota pessoal</p>
+                <Textarea
+                  value={noteText}
+                  onChange={(e) => setNoteText(e.target.value)}
+                  placeholder="Escreva uma reflexão..."
+                  rows={4}
+                />
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="gap-2 sm:gap-2 flex-row justify-between">
+            <Button variant="ghost" onClick={deleteHl} className="text-destructive">
+              <Trash2 className="h-4 w-4 mr-1" /> Remover
+            </Button>
+            <Button onClick={saveNote}>Salvar nota</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
+  );
+}
+
+/* Renderiza o texto do versículo com segmentos coloridos */
+function RenderVerseText({
+  text, highlights, onClickHl,
+}: {
+  text: string;
+  highlights: BibleHighlight[];
+  onClickHl: (h: BibleHighlight) => void;
+}) {
+  if (highlights.length === 0) return <>{text}</>;
+
+  // Constrói pontos de quebra
+  const points = new Set<number>([0, text.length]);
+  highlights.forEach((h) => {
+    points.add(Math.max(0, Math.min(text.length, h.start_offset)));
+    points.add(Math.max(0, Math.min(text.length, h.end_offset)));
+  });
+  const sorted = Array.from(points).sort((a, b) => a - b);
+
+  const parts: { from: number; to: number; hl: BibleHighlight | null }[] = [];
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const from = sorted[i];
+    const to = sorted[i + 1];
+    if (from === to) continue;
+    // Encontra primeiro highlight cobrindo [from,to)
+    const hl = highlights.find((h) => h.start_offset <= from && h.end_offset >= to) ?? null;
+    parts.push({ from, to, hl });
+  }
+
+  return (
+    <>
+      {parts.map((p, idx) => {
+        const seg = text.slice(p.from, p.to);
+        if (!p.hl) return <span key={idx}>{seg}</span>;
+        return (
+          <span
+            key={idx}
+            className={cn("rounded px-0.5 cursor-pointer transition-colors", HIGHLIGHT_BG[p.hl.color])}
+            onClick={(e) => { e.stopPropagation(); onClickHl(p.hl!); }}
+          >
+            {seg}
+          </span>
+        );
+      })}
+    </>
   );
 }

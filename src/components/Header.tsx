@@ -1,8 +1,17 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, User, LogOut, BookmarkCheck, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const navLinks = [
   { href: "#inicio", label: "Início" },
@@ -22,6 +31,7 @@ const Header = () => {
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, signOut } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -106,7 +116,38 @@ const Header = () => {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.6 }}
+              className="flex items-center gap-2"
             >
+              {user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className={scrolled ? "text-foreground" : "text-primary-foreground hover:bg-white/10"}>
+                      <User className="h-5 w-5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel className="truncate text-xs">{user.email}</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link to="/biblia/minha" className="cursor-pointer">
+                        <BookmarkCheck className="h-4 w-4 mr-2" /> Minha Bíblia
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => signOut()} className="cursor-pointer">
+                      <LogOut className="h-4 w-4 mr-2" /> Sair
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate("/auth")}
+                  className={scrolled ? "text-foreground" : "text-primary-foreground hover:bg-white/10"}
+                >
+                  <LogIn className="h-4 w-4 mr-1" /> Entrar
+                </Button>
+              )}
               <Button
                 onClick={() => handleNav({ href: "#contato" })}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-golden"
@@ -154,6 +195,20 @@ const Header = () => {
                   {link.label}
                 </a>
               ))}
+              {user ? (
+                <>
+                  <Link to="/biblia/minha" onClick={() => setIsOpen(false)} className="text-foreground hover:text-primary py-2 text-lg flex items-center gap-2">
+                    <BookmarkCheck className="h-4 w-4" /> Minha Bíblia
+                  </Link>
+                  <button onClick={() => { signOut(); setIsOpen(false); }} className="text-left text-foreground hover:text-primary py-2 text-lg flex items-center gap-2">
+                    <LogOut className="h-4 w-4" /> Sair
+                  </button>
+                </>
+              ) : (
+                <Link to="/auth" onClick={() => setIsOpen(false)} className="text-foreground hover:text-primary py-2 text-lg flex items-center gap-2">
+                  <LogIn className="h-4 w-4" /> Entrar
+                </Link>
+              )}
               <Button
                 onClick={() => handleNav({ href: "#contato" })}
                 className="mt-4 w-full bg-primary hover:bg-primary/90 text-primary-foreground"
