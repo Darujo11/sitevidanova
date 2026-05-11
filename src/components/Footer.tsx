@@ -19,9 +19,9 @@ const Footer = ({ data }: FooterProps) => {
   return (
     <footer className="bg-foreground text-primary-foreground py-12">
       <div className="container mx-auto px-4">
-        <div className="grid md:grid-cols-3 gap-8 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8 text-center sm:text-left">
           <div>
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center justify-center sm:justify-start gap-3 mb-4">
               <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
                 <span className="text-primary-foreground font-display font-bold text-lg">V</span>
               </div>
@@ -43,7 +43,7 @@ const Footer = ({ data }: FooterProps) => {
           </div>
           <div>
             <h4 className="font-display font-semibold mb-4">Redes Sociais</h4>
-            <div className="flex gap-4">
+            <div className="flex gap-4 justify-center sm:justify-start">
               <a href={c.facebook_url} className="w-10 h-10 rounded-full bg-primary-foreground/10 flex items-center justify-center hover:bg-primary transition-colors" aria-label="Facebook">
                 <Facebook className="w-5 h-5" />
               </a>

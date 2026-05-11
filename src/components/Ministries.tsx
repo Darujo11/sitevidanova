@@ -47,21 +47,21 @@ const Ministries = ({ data }: MinistriesProps) => {
   }));
 
   return (
-    <section id="ministerios" className="py-20 md:py-32 bg-gradient-soft">
+    <section id="ministerios" className="py-16 md:py-32 bg-gradient-soft">
       <div className="container mx-auto px-4">
-        <motion.div ref={ref} initial={{ opacity: 0, y: 30 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6 }} className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-primary font-medium text-sm tracking-widest uppercase">{c.eyebrow}</span>
-          <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mt-4 mb-6">{c.title}</h2>
-          <p className="text-muted-foreground text-lg">{c.subtitle}</p>
+        <motion.div ref={ref} initial={{ opacity: 0, y: 30 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6 }} className="text-center max-w-2xl mx-auto mb-10 md:mb-16">
+          <span className="text-primary font-medium text-xs sm:text-sm tracking-widest uppercase">{c.eyebrow}</span>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mt-3 sm:mt-4 mb-5 sm:mb-6">{c.title}</h2>
+          <p className="text-muted-foreground text-base sm:text-lg">{c.subtitle}</p>
         </motion.div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {ministries.map((ministry, index) => (
-            <motion.div key={index} initial={{ opacity: 0, y: 30 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: 0.2 + index * 0.1 }} className="group bg-card border border-border rounded-2xl p-8 transition-all duration-300 hover:shadow-card hover:border-primary/30">
-              <div className={`w-14 h-14 rounded-xl ${ministry.color} flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110`}>
-                <ministry.icon className="w-7 h-7" />
+            <motion.div key={index} initial={{ opacity: 0, y: 30 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: 0.2 + index * 0.1 }} className="group bg-card border border-border rounded-2xl p-6 md:p-8 transition-all duration-300 hover:shadow-card hover:border-primary/30">
+              <div className={`w-12 h-12 md:w-14 md:h-14 rounded-xl ${ministry.color} flex items-center justify-center mb-5 md:mb-6 transition-transform duration-300 group-hover:scale-110`}>
+                <ministry.icon className="w-6 h-6 md:w-7 md:h-7" />
               </div>
-              <h3 className="font-display font-semibold text-xl text-foreground mb-3">{ministry.title}</h3>
-              <p className="text-muted-foreground leading-relaxed">{ministry.description}</p>
+              <h3 className="font-display font-semibold text-lg md:text-xl text-foreground mb-2 md:mb-3">{ministry.title}</h3>
+              <p className="text-muted-foreground text-sm md:text-base leading-relaxed">{ministry.description}</p>
             </motion.div>
           ))}
         </div>

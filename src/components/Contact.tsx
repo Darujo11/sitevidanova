@@ -121,9 +121,9 @@ const Contact = ({ data }: ContactProps) => {
                 </div>
               </div>
             </div>
-            <div className="bg-primary rounded-2xl p-8 text-primary-foreground">
-              <h3 className="font-display text-xl font-semibold mb-4">{c.welcome_title}</h3>
-              <p className="text-primary-foreground/90 leading-relaxed">{c.welcome_text}</p>
+            <div className="bg-primary rounded-2xl p-6 md:p-8 text-primary-foreground">
+              <h3 className="font-display text-lg md:text-xl font-semibold mb-3 md:mb-4">{c.welcome_title}</h3>
+              <p className="text-primary-foreground/90 text-sm md:text-base leading-relaxed">{c.welcome_text}</p>
             </div>
           </motion.div>
         </div>

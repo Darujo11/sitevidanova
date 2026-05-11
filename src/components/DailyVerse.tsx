@@ -52,21 +52,21 @@ const DailyVerse = () => {
             transition={{ duration: 0.8, delay: 0.4 }}
             className="relative"
           >
-            <span className="absolute -top-4 -left-2 md:-left-8 text-6xl md:text-8xl text-primary/10 font-display leading-none">"</span>
+            <span className="hidden md:inline absolute -top-4 -left-2 md:-left-8 text-6xl md:text-8xl text-primary/10 font-display leading-none">"</span>
 
             {loading || !text ? (
-              <div className="px-4 md:px-12 space-y-3">
+              <div className="px-2 md:px-12 space-y-3">
                 <Skeleton className="h-6 md:h-8 w-full" />
                 <Skeleton className="h-6 md:h-8 w-5/6 mx-auto" />
                 <Skeleton className="h-6 md:h-8 w-4/6 mx-auto" />
               </div>
             ) : (
-              <p className="font-display text-2xl md:text-3xl lg:text-4xl text-foreground leading-relaxed italic px-4 md:px-12">
+              <p className="font-display text-xl sm:text-2xl md:text-3xl lg:text-4xl text-foreground leading-relaxed italic px-2 md:px-12">
                 {text}
               </p>
             )}
 
-            <span className="absolute -bottom-8 -right-2 md:-right-8 text-6xl md:text-8xl text-primary/10 font-display leading-none rotate-180">"</span>
+            <span className="hidden md:inline absolute -bottom-8 -right-2 md:-right-8 text-6xl md:text-8xl text-primary/10 font-display leading-none rotate-180">"</span>
           </motion.blockquote>
 
           <motion.cite
