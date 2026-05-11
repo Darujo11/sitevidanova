@@ -87,7 +87,7 @@ const PrayerRequest = () => {
   };
 
   return (
-    <section id="oracao" className="py-20 md:py-28 relative overflow-hidden">
+    <section id="oracao" className="py-16 md:py-28 relative overflow-hidden">
       {/* Background decorations */}
       <div className="absolute inset-0 bg-gradient-to-b from-secondary/30 via-background to-background" />
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
@@ -119,10 +119,10 @@ const PrayerRequest = () => {
             <span className="block text-sm uppercase tracking-[0.2em] text-primary font-medium mb-4">
               Estamos Aqui por Você
             </span>
-            <h2 className="font-display text-4xl md:text-5xl text-foreground mb-6">
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-foreground mb-5 sm:mb-6">
               Pedido de Oração
             </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg leading-relaxed">
+            <p className="text-muted-foreground max-w-2xl mx-auto text-base md:text-lg leading-relaxed">
               Compartilhe seu coração conosco. Nossa equipe de intercessores está pronta 
               para orar por você com amor e dedicação. Seu pedido será tratado com total 
               sigilo e respeito.
@@ -138,14 +138,14 @@ const PrayerRequest = () => {
             className="bg-card rounded-2xl shadow-card border border-border/50 overflow-hidden"
           >
             {/* Privacy Badge */}
-            <div className="bg-secondary/50 px-6 py-4 flex items-center justify-center gap-2 border-b border-border/50">
-              <Shield className="w-4 h-4 text-primary" />
-              <span className="text-sm text-muted-foreground">
+            <div className="bg-secondary/50 px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row items-center justify-center gap-2 border-b border-border/50 text-center">
+              <Shield className="w-4 h-4 text-primary shrink-0" />
+              <span className="text-xs sm:text-sm text-muted-foreground">
                 Seu pedido é confidencial e será tratado com carinho pela nossa equipe pastoral
               </span>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 md:p-8 space-y-6">
+            <form onSubmit={handleSubmit} className="p-5 md:p-8 space-y-6">
               {/* Name Input */}
               <div className="space-y-2">
                 <label htmlFor="prayer-name" className="block text-sm font-medium text-foreground">
@@ -211,7 +211,7 @@ const PrayerRequest = () => {
                 type="submit"
                 size="lg"
                 disabled={isSubmitting}
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground h-14 text-lg font-semibold shadow-golden hover:shadow-golden-hover transition-all duration-300"
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground h-12 md:h-14 text-base md:text-lg font-semibold shadow-golden hover:shadow-golden-hover transition-all duration-300"
               >
                 <MessageCircle className="w-5 h-5 mr-2" />
                 {isSubmitting ? "Enviando..." : "Enviar Pedido via WhatsApp"}

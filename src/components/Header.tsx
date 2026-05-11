@@ -64,7 +64,7 @@ const Header = () => {
       }`}
     >
       <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <motion.a
             href="#inicio"
@@ -72,21 +72,21 @@ const Header = () => {
               e.preventDefault();
               handleNav({ href: "#inicio" });
             }}
-            className="flex items-center gap-3"
+            className="flex items-center gap-2 sm:gap-3"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-display font-bold text-lg">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary flex items-center justify-center">
+              <span className="text-primary-foreground font-display font-bold text-base sm:text-lg">
                 V
               </span>
             </div>
-            <div className="hidden sm:block">
-              <p className={`font-display font-semibold text-lg leading-tight ${scrolled ? 'text-foreground' : 'text-primary-foreground'}`}>
+            <div className="block">
+              <p className={`font-display font-semibold text-base sm:text-lg leading-tight ${scrolled ? 'text-foreground' : 'text-primary-foreground'}`}>
                 Vida Nova
               </p>
-              <p className={`text-xs ${scrolled ? 'text-muted-foreground' : 'text-primary-foreground/80'}`}>
+              <p className={`text-[11px] sm:text-xs ${scrolled ? 'text-muted-foreground' : 'text-primary-foreground/80'}`}>
                 Guarus
               </p>
             </div>
@@ -157,18 +157,29 @@ const Header = () => {
             </motion.div>
           </nav>
 
-          {/* Mobile Menu Button */}
-          <button
-            className="lg:hidden p-2"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
-          >
-            {isOpen ? (
-              <X className={`w-6 h-6 ${scrolled ? "text-foreground" : "text-primary-foreground"}`} />
+          {/* Mobile actions */}
+          <div className="lg:hidden flex items-center gap-1">
+            {user ? (
+              <Button variant="ghost" size="icon" onClick={() => navigate("/biblia/minha")} className={scrolled ? "text-foreground" : "text-primary-foreground hover:bg-white/10"} aria-label="Minha conta">
+                <User className="h-5 w-5" />
+              </Button>
             ) : (
-              <Menu className={`w-6 h-6 ${scrolled ? "text-foreground" : "text-primary-foreground"}`} />
+              <Button variant="ghost" size="icon" onClick={() => navigate("/auth")} className={scrolled ? "text-foreground" : "text-primary-foreground hover:bg-white/10"} aria-label="Entrar">
+                <LogIn className="h-5 w-5" />
+              </Button>
             )}
-          </button>
+            <button
+              className="p-2 -mr-2"
+              onClick={() => setIsOpen(!isOpen)}
+              aria-label="Toggle menu"
+            >
+              {isOpen ? (
+                <X className={`w-6 h-6 ${scrolled ? "text-foreground" : "text-primary-foreground"}`} />
+              ) : (
+                <Menu className={`w-6 h-6 ${scrolled ? "text-foreground" : "text-primary-foreground"}`} />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 

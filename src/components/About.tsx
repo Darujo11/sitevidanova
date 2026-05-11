@@ -32,22 +32,22 @@ const About = ({ data }: AboutProps) => {
   ];
 
   return (
-    <section id="sobre" className="py-20 md:py-32 bg-gradient-soft">
+    <section id="sobre" className="py-16 md:py-32 bg-gradient-soft">
       <div className="container mx-auto px-4">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div className="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center">
           <motion.div ref={ref} initial={{ opacity: 0, x: -50 }} animate={isInView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.8 }} className="relative">
             <div className="relative rounded-2xl overflow-hidden shadow-card">
-              <img src={communityImage} alt="Nossa comunidade" className="w-full aspect-square object-cover" />
+              <img src={communityImage} alt="Nossa comunidade" className="w-full aspect-[4/3] sm:aspect-square object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-foreground/20 to-transparent" />
             </div>
-            <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-primary/10 rounded-2xl -z-10" />
-            <div className="absolute -top-6 -left-6 w-24 h-24 bg-soft-blue/10 rounded-2xl -z-10" />
+            <div className="hidden sm:block absolute -bottom-6 -right-6 w-32 h-32 bg-primary/10 rounded-2xl -z-10" />
+            <div className="hidden sm:block absolute -top-6 -left-6 w-24 h-24 bg-soft-blue/10 rounded-2xl -z-10" />
           </motion.div>
           <motion.div initial={{ opacity: 0, x: 50 }} animate={isInView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.8, delay: 0.2 }}>
             <span className="text-primary font-medium text-sm tracking-widest uppercase">{c.eyebrow}</span>
-            <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mt-4 mb-6">{c.title}</h2>
-            <p className="text-muted-foreground text-lg leading-relaxed mb-6">{c.paragraph1}</p>
-            <p className="text-muted-foreground leading-relaxed mb-10">{c.paragraph2}</p>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground mt-4 mb-5 sm:mb-6">{c.title}</h2>
+            <p className="text-muted-foreground text-base sm:text-lg leading-relaxed mb-5 sm:mb-6">{c.paragraph1}</p>
+            <p className="text-muted-foreground text-sm sm:text-base leading-relaxed mb-8 sm:mb-10">{c.paragraph2}</p>
             <div className="space-y-6">
               {values.map((item, index) => (
                 <motion.div key={item.title} initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }} className="flex gap-4">
