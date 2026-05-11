@@ -1,7 +1,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { Heart, Target, Eye } from "lucide-react";
-import communityImage from "@/assets/community.jpg";
+import communityImage from "@/assets/community.webp";
 import { useSiteContent } from "@/hooks/useSiteContent";
 
 const fallback = {

@@ -3,11 +3,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-import foto1 from "@/assets/gallery/foto-1.jpg";
-import foto2 from "@/assets/gallery/foto-2.jpg";
-import foto3 from "@/assets/gallery/foto-3.jpg";
-import foto4 from "@/assets/gallery/foto-4.jpg";
-import foto5 from "@/assets/gallery/foto-5.jpg";
+import foto1 from "@/assets/gallery/foto-1.webp";
+import foto2 from "@/assets/gallery/foto-2.webp";
+import foto3 from "@/assets/gallery/foto-3.webp";
+import foto4 from "@/assets/gallery/foto-4.webp";
+import foto5 from "@/assets/gallery/foto-5.webp";
 
 interface GalleryImage {
   src: string;

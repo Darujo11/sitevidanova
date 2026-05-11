@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ChevronDown, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import heroImage from "@/assets/hero-worship.jpg";
+import heroImage from "@/assets/hero-worship.webp";
 import ParticlesBackground from "./ParticlesBackground";
 import { useSiteContent } from "@/hooks/useSiteContent";
 

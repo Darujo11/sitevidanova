@@ -2,7 +2,7 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { MapPin, Navigation, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import mapImage from "@/assets/map-location.jpg";
+import mapImage from "@/assets/map-location.webp";
 import { useSiteContent } from "@/hooks/useSiteContent";
 
 const fallback = {
