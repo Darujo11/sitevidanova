@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ChevronDown, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import heroImage from "@/assets/hero-worship.jpg";
+import heroImage from "@/assets/hero-worship.webp";
 import ParticlesBackground from "./ParticlesBackground";
 import { useSiteContent } from "@/hooks/useSiteContent";
 
@@ -28,7 +28,7 @@ const Hero = ({ data }: HeroProps) => {
   return (
     <section id="inicio" className="relative min-h-[100svh] flex items-center justify-center overflow-hidden py-24 md:py-0">
       <div className="absolute inset-0">
-        <img src={heroImage} alt="Culto de adoração" className="w-full h-full object-cover scale-105" />
+        <img src={heroImage} alt="Culto de adoração" className="w-full h-full object-cover scale-105" fetchPriority="high" decoding="async" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/80" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)]" />
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background/90 to-transparent" />
