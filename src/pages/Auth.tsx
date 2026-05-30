@@ -9,14 +9,24 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { BookOpen, Home } from "lucide-react";
 
+const formatPhone = (value: string) => {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  if (digits.length <= 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+};
+
 const Auth = () => {
-  const { signIn, signUp, signInWithGoogle, user, isAdmin, loading } = useAuth();
+  const { signInWithPhone, signUpWithPhone, signInWithGoogle, user, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const redirect = params.get("redirect") || "/biblia";
   const [tab, setTab] = useState<"signin" | "signup">("signin");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+
+  const [signInPhone, setSignInPhone] = useState("");
+  const [signUpName, setSignUpName] = useState("");
+  const [signUpPhone, setSignUpPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -27,20 +37,41 @@ const Auth = () => {
 
   const onSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (signInPhone.replace(/\D/g, "").length < 10) {
+      toast.error("Número de WhatsApp inválido");
+      return;
+    }
     setSubmitting(true);
-    const { error } = await signIn(email, password);
+    const { error } = await signInWithPhone(signInPhone);
     setSubmitting(false);
-    if (error) toast.error(error.message);
-    else toast.success("Login realizado");
+    if (error) toast.error("Número não cadastrado. Faça o cadastro primeiro.");
+    else toast.success("Login realizado!");
   };
 
   const onSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!signUpName.trim()) {
+      toast.error("Digite seu nome");
+      return;
+    }
+    if (signUpPhone.replace(/\D/g, "").length < 10) {
+      toast.error("Número de WhatsApp inválido");
+      return;
+    }
     setSubmitting(true);
-    const { error } = await signUp(email, password);
+    const { error } = await signUpWithPhone(signUpName.trim(), signUpPhone);
     setSubmitting(false);
-    if (error) toast.error(error.message);
-    else toast.success("Conta criada! Verifique seu e-mail.");
+    if (error) {
+      if (error.message?.includes("already registered")) {
+        toast.error("Esse número já está cadastrado. Faça login.");
+        setTab("signin");
+        setSignInPhone(signUpPhone);
+      } else {
+        toast.error(error.message);
+      }
+    } else {
+      toast.success("Conta criada! Bem-vindo(a).");
+    }
   };
 
   const onGoogle = async () => {
@@ -70,12 +101,15 @@ const Auth = () => {
           <TabsContent value="signin">
             <form onSubmit={onSignIn} className="space-y-4 mt-4">
               <div>
-                <Label htmlFor="email-in">E-mail</Label>
-                <Input id="email-in" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-              </div>
-              <div>
-                <Label htmlFor="pwd-in">Senha</Label>
-                <Input id="pwd-in" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Label htmlFor="phone-in">WhatsApp</Label>
+                <Input
+                  id="phone-in"
+                  type="tel"
+                  placeholder="(11) 99999-9999"
+                  required
+                  value={signInPhone}
+                  onChange={(e) => setSignInPhone(formatPhone(e.target.value))}
+                />
               </div>
               <Button type="submit" disabled={submitting} className="w-full">
                 {submitting ? "Entrando..." : "Entrar"}
@@ -86,12 +120,26 @@ const Auth = () => {
           <TabsContent value="signup">
             <form onSubmit={onSignUp} className="space-y-4 mt-4">
               <div>
-                <Label htmlFor="email-up">E-mail</Label>
-                <Input id="email-up" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                <Label htmlFor="name-up">Nome</Label>
+                <Input
+                  id="name-up"
+                  type="text"
+                  placeholder="Seu nome"
+                  required
+                  value={signUpName}
+                  onChange={(e) => setSignUpName(e.target.value)}
+                />
               </div>
               <div>
-                <Label htmlFor="pwd-up">Senha (mín. 6 caracteres)</Label>
-                <Input id="pwd-up" type="password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Label htmlFor="phone-up">WhatsApp</Label>
+                <Input
+                  id="phone-up"
+                  type="tel"
+                  placeholder="(11) 99999-9999"
+                  required
+                  value={signUpPhone}
+                  onChange={(e) => setSignUpPhone(formatPhone(e.target.value))}
+                />
               </div>
               <Button type="submit" disabled={submitting} className="w-full">
                 {submitting ? "Criando..." : "Criar conta"}

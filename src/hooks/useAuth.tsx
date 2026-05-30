@@ -9,11 +9,20 @@ interface AuthContextValue {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signUpWithPhone: (fullName: string, phone: string) => Promise<{ error: Error | null }>;
+  signInWithPhone: (phone: string) => Promise<{ error: Error | null }>;
   signInWithGoogle: () => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
+const phoneToEmail = (phone: string) => `${phoneDigits(phone)}@members.vidanovaguarus.internal`;
+const phoneToPassword = (phone: string) => {
+  const d = phoneDigits(phone);
+  return `VNg_${d}_${d.split("").reverse().join("")}!`;
+};
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
@@ -66,6 +75,40 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error };
   };
 
+  const signUpWithPhone = async (fullName: string, phone: string) => {
+    const email = phoneToEmail(phone);
+    const password = phoneToPassword(phone);
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName, phone: phoneDigits(phone) },
+      },
+    });
+
+    if (error) return { error };
+
+    // upsert profile with name and phone
+    if (data.user) {
+      await supabase.from("profiles").upsert({
+        id: data.user.id,
+        full_name: fullName,
+        phone: phoneDigits(phone),
+      });
+    }
+
+    return { error: null };
+  };
+
+  const signInWithPhone = async (phone: string) => {
+    const { error } = await supabase.auth.signInWithPassword({
+      email: phoneToEmail(phone),
+      password: phoneToPassword(phone),
+    });
+    return { error };
+  };
+
   const signInWithGoogle = async () => {
     const isProd = window.location.hostname.endsWith("vidanovaguarus.com.br");
     const redirectTo = isProd
@@ -83,7 +126,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, isAdmin, loading, signIn, signUp, signInWithGoogle, signOut }}>
+    <AuthContext.Provider value={{ user, session, isAdmin, loading, signIn, signUp, signUpWithPhone, signInWithPhone, signInWithGoogle, signOut }}>
       {children}
     </AuthContext.Provider>
   );
