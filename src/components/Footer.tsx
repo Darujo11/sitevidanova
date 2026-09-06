@@ -22,9 +22,11 @@ const Footer = ({ data }: FooterProps) => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8 text-center sm:text-left">
           <div>
             <div className="flex items-center justify-center sm:justify-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-                <span className="text-primary-foreground font-display font-bold text-lg">V</span>
-              </div>
+              <img
+                src="/logo-icon-white.png"
+                alt="Vida Nova Guarus"
+                className="h-10 w-auto object-contain"
+              />
               <div>
                 <p className="font-display font-semibold text-lg">Vida Nova</p>
                 <p className="text-primary-foreground/70 text-xs">Guarus</p>

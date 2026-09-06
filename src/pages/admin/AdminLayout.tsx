@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import {
   Sidebar,
@@ -15,11 +17,12 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, BookOpen, Image, FileText, Settings, LogOut, Home } from "lucide-react";
+import { LayoutDashboard, BookOpen, Image, FileText, Settings, LogOut, Home, Mail } from "lucide-react";
 import { toast } from "sonner";
 
 const navItems = [
   { to: "/admin", end: true, label: "Dashboard", icon: LayoutDashboard },
+  { to: "/admin/mensagens", label: "Mensagens", icon: Mail },
   { to: "/admin/palavras", label: "Palavra do Dia", icon: BookOpen },
   { to: "/admin/galeria", label: "Galeria", icon: Image },
   { to: "/admin/postagens", label: "Postagens & Eventos", icon: FileText },
@@ -31,6 +34,15 @@ const AdminSidebar = () => {
   const navigate = useNavigate();
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    supabase
+      .from("contact_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("read", false)
+      .then(({ count }) => setUnreadCount(count || 0));
+  }, []);
 
   const handleLogout = async () => {
     await signOut();
@@ -58,7 +70,12 @@ const AdminSidebar = () => {
                       }
                     >
                       <item.icon className="h-4 w-4 shrink-0" />
-                      <span>{item.label}</span>
+                      <span className="flex-1">{item.label}</span>
+                      {item.to === "/admin/mensagens" && unreadCount > 0 && (
+                        <span className="ml-auto text-[10px] font-semibold bg-primary text-primary-foreground rounded-full px-1.5 py-0.5 leading-none">
+                          {unreadCount}
+                        </span>
+                      )}
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

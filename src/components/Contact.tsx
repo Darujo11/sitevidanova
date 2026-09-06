@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import { useSiteContent } from "@/hooks/useSiteContent";
+import { supabase } from "@/integrations/supabase/client";
 
 const fallback = {
   eyebrow: "Contato",
@@ -15,8 +16,8 @@ const fallback = {
   subtitle: "Estamos felizes em falar com você! Envie sua mensagem, dúvida ou pedido de oração.",
   address: "Av. Carlos Chebabe, 566 - Guarus",
   email: "contato@vidanovaguarus.com.br",
-  phone: "(22) 99977-0291",
-  whatsapp: "5522999770291",
+  phone: "(22) 99812-3046",
+  whatsapp: "5522998123046",
   welcome_title: "Você é Bem-Vindo!",
   welcome_text: "Não importa quem você é ou de onde vem. Aqui você encontrará uma família pronta para acolher você com amor e cuidado. Venha nos visitar!",
 };
@@ -52,10 +53,18 @@ const Contact = ({ data }: ContactProps) => {
       return;
     }
     setIsSubmitting(true);
-    await new Promise((r) => setTimeout(r, 1000));
+    const { error } = await supabase.from("contact_messages").insert({
+      name: result.data.name,
+      email: result.data.email,
+      message: result.data.message,
+    });
+    setIsSubmitting(false);
+    if (error) {
+      toast({ title: "Não foi possível enviar", description: "Tente novamente em instantes.", variant: "destructive" });
+      return;
+    }
     toast({ title: "Mensagem enviada!", description: "Agradecemos seu contato. Responderemos em breve." });
     setFormData({ name: "", email: "", message: "" });
-    setIsSubmitting(false);
   };
 
   return (

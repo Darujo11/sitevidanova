@@ -22,3 +22,15 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Windows/WSL metadata
+*:Zone.Identifier
+
+# Full-length service recordings (too large for git, not used by the app)
+/public/louvor.mp4
+/public/ministerio louvor.mp4

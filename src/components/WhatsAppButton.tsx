@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const WhatsAppButton = () => {
   const [showTooltip, setShowTooltip] = useState(false);
-  const phoneNumber = "5522999770291";
+  const phoneNumber = "5522998123046";
   const message = encodeURIComponent(
     "Olá! Gostaria de saber mais sobre a Igreja Comunidade Vida Nova Guarus."
   );

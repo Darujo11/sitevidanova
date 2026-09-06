@@ -77,11 +77,11 @@ const Header = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground font-display font-bold text-base sm:text-lg">
-                V
-              </span>
-            </div>
+            <img
+              src={scrolled ? "/logo-icon-color.png" : "/logo-icon-white.png"}
+              alt="Vida Nova Guarus"
+              className="h-9 sm:h-11 w-auto shrink-0 object-contain"
+            />
             <div className="block min-w-0">
               <p className={`font-display font-semibold text-sm sm:text-lg leading-tight truncate ${scrolled ? 'text-foreground' : 'text-primary-foreground'}`}>
                 Vida Nova

@@ -18,7 +18,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
-const phoneToEmail = (phone: string) => `${phoneDigits(phone)}@members.vidanovaguarus.internal`;
+const phoneToEmail = (phone: string) => `${phoneDigits(phone)}@members.vidanovaguarus.com.br`;
 const phoneToPassword = (phone: string) => {
   const d = phoneDigits(phone);
   return `VNg_${d}_${d.split("").reverse().join("")}!`;

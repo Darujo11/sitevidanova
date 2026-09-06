@@ -6,7 +6,7 @@ import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 
-const PHONE_NUMBER = "5522999770291";
+const PHONE_NUMBER = "5522998123046";
 
 const PrayerRequest = () => {
   const [name, setName] = useState("");
