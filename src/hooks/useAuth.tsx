@@ -9,19 +9,27 @@ interface AuthContextValue {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUpWithPhone: (fullName: string, phone: string) => Promise<{ error: Error | null }>;
-  signInWithPhone: (phone: string) => Promise<{ error: Error | null }>;
-  signInWithGoogle: () => Promise<{ error: Error | null }>;
+  signUpWithPhone: (fullName: string, phone: string, password: string) => Promise<{ error: Error | null }>;
+  signInWithPhone: (phone: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+// Login compartilhado com a Torre de Oração (mesmo projeto Supabase):
+// a conta é `<dígitos do WhatsApp>@torredeoracao.app` + senha criada pelo membro.
+const AUTH_EMAIL_DOMAIN = "torredeoracao.app";
 const phoneDigits = (phone: string) => phone.replace(/\D/g, "");
-const phoneToEmail = (phone: string) => `${phoneDigits(phone)}@members.vidanovaguarus.com.br`;
-const phoneToPassword = (phone: string) => {
+const phoneToEmail = (digits: string) => `${digits}@${AUTH_EMAIL_DOMAIN}`;
+
+// Algumas contas antigas da Torre foram criadas com o 55 na frente.
+// Tenta o número como digitado e depois a variante com/sem 55.
+const phoneCandidates = (phone: string) => {
   const d = phoneDigits(phone);
-  return `VNg_${d}_${d.split("").reverse().join("")}!`;
+  const list = [d];
+  if (d.startsWith("55") && (d.length === 12 || d.length === 13)) list.push(d.slice(2));
+  if (d.length === 10 || d.length === 11) list.push(`55${d}`);
+  return list;
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
@@ -75,50 +83,30 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error };
   };
 
-  const signUpWithPhone = async (fullName: string, phone: string) => {
-    const email = phoneToEmail(phone);
-    const password = phoneToPassword(phone);
-
-    const { data, error } = await supabase.auth.signUp({
-      email,
+  const signUpWithPhone = async (fullName: string, phone: string, password: string) => {
+    const digits = phoneDigits(phone);
+    // O trigger handle_new_user cria o perfil (nome + telefone) e o papel na Torre.
+    const { error } = await supabase.auth.signUp({
+      email: phoneToEmail(digits),
       password,
       options: {
-        data: { full_name: fullName, phone: phoneDigits(phone) },
+        data: { full_name: fullName, phone: digits },
       },
     });
+    return { error };
+  };
 
-    if (error) return { error };
-
-    // upsert profile with name and phone
-    if (data.user) {
-      await supabase.from("profiles").upsert({
-        id: data.user.id,
-        full_name: fullName,
-        phone: phoneDigits(phone),
+  const signInWithPhone = async (phone: string, password: string) => {
+    let lastError: Error | null = null;
+    for (const digits of phoneCandidates(phone)) {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: phoneToEmail(digits),
+        password,
       });
+      if (!error) return { error: null };
+      lastError = error;
     }
-
-    return { error: null };
-  };
-
-  const signInWithPhone = async (phone: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email: phoneToEmail(phone),
-      password: phoneToPassword(phone),
-    });
-    return { error };
-  };
-
-  const signInWithGoogle = async () => {
-    const isProd = window.location.hostname.endsWith("vidanovaguarus.com.br");
-    const redirectTo = isProd
-      ? "https://www.vidanovaguarus.com.br"
-      : window.location.origin;
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo },
-    });
-    return { error };
+    return { error: lastError };
   };
 
   const signOut = async () => {
@@ -126,7 +114,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, isAdmin, loading, signIn, signUp, signUpWithPhone, signInWithPhone, signInWithGoogle, signOut }}>
+    <AuthContext.Provider value={{ user, session, isAdmin, loading, signIn, signUp, signUpWithPhone, signInWithPhone, signOut }}>
       {children}
     </AuthContext.Provider>
   );

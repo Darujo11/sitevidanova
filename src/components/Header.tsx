@@ -126,7 +126,9 @@ const Header = () => {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel className="truncate text-xs">{user.email}</DropdownMenuLabel>
+                    <DropdownMenuLabel className="truncate text-xs">
+                      {(user.user_metadata?.full_name as string | undefined) || user.email}
+                    </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
                       <Link to="/biblia/minha" className="cursor-pointer">
