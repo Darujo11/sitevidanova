@@ -17,7 +17,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { LayoutDashboard, BookOpen, Image, FileText, Settings, LogOut, Home, Mail } from "lucide-react";
+import { LayoutDashboard, BookOpen, Image, FileText, Settings, LogOut, Home, Mail, HandHeart, LayoutTemplate } from "lucide-react";
 import { toast } from "sonner";
 
 const navItems = [
@@ -25,8 +25,10 @@ const navItems = [
   { to: "/admin/mensagens", label: "Mensagens", icon: Mail },
   { to: "/admin/palavras", label: "Palavra do Dia", icon: BookOpen },
   { to: "/admin/galeria", label: "Galeria", icon: Image },
+  { to: "/admin/ministerios", label: "Ministérios", icon: HandHeart },
   { to: "/admin/postagens", label: "Postagens & Eventos", icon: FileText },
   { to: "/admin/conteudo", label: "Conteúdo do Site", icon: Settings },
+  { to: "/admin/secoes", label: "Seções da página", icon: LayoutTemplate },
 ];
 
 const AdminSidebar = () => {

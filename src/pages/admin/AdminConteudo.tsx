@@ -8,6 +8,8 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import ImageUpload from "@/components/admin/ImageUpload";
 
 import Hero, { heroFallback } from "@/components/Hero";
 import About, { aboutFallback } from "@/components/About";
@@ -17,8 +19,8 @@ import Location, { locationFallback } from "@/components/Location";
 import Contact, { contactFallback } from "@/components/Contact";
 import Footer, { footerFallback } from "@/components/Footer";
 
-type FieldType = "input" | "textarea";
-interface Field { key: string; label: string; type?: FieldType }
+type FieldType = "input" | "textarea" | "image";
+interface Field { key: string; label: string; type?: FieldType; hint?: string }
 
 const sections: Array<{
   key: string;
@@ -30,6 +32,7 @@ const sections: Array<{
   {
     key: "hero", label: "Hero", fallback: heroFallback, Component: Hero,
     fields: [
+      { key: "background_url", label: "Imagem de fundo", type: "image", hint: "Foto horizontal, de preferência 1920×1080 ou maior (até 10 MB)." },
       { key: "verse", label: "Versículo do topo" },
       { key: "title", label: "Título principal" },
       { key: "highlight", label: "Destaque dourado" },
@@ -51,6 +54,7 @@ const sections: Array<{
       { key: "vision_text", label: "Visão — texto", type: "textarea" },
       { key: "values_title", label: "Valores — título" },
       { key: "values_text", label: "Valores — texto", type: "textarea" },
+      { key: "image_url", label: "Foto da seção", type: "image", hint: "Foto quadrada ou 4:3 (até 10 MB)." },
     ],
   },
   {
@@ -76,10 +80,6 @@ const sections: Array<{
       { key: "eyebrow", label: "Sobre-título" },
       { key: "title", label: "Título" },
       { key: "subtitle", label: "Subtítulo", type: "textarea" },
-      ...[1, 2, 3, 4, 5, 6].flatMap((i) => [
-        { key: `m${i}_title`, label: `Ministério ${i} — Título` },
-        { key: `m${i}_desc`, label: `Ministério ${i} — Descrição`, type: "textarea" as FieldType },
-      ]),
     ],
   },
   {
@@ -93,6 +93,7 @@ const sections: Array<{
       { key: "schedule_text", label: "Horário Principal" },
       { key: "verse", label: "Versículo", type: "textarea" },
       { key: "verse_ref", label: "Referência do versículo" },
+      { key: "map_image_url", label: "Imagem do mapa", type: "image", hint: "Aparece no card de localização (até 10 MB)." },
     ],
   },
   {
@@ -167,7 +168,7 @@ const AdminConteudo = () => {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-3xl font-bold mb-2">Conteúdo do Site</h1>
-        <p className="text-muted-foreground">Edite os textos e veja a pré-visualização ao vivo</p>
+        <p className="text-muted-foreground">Edite textos e imagens e veja a pré-visualização ao vivo. Clique em Salvar em cada aba.</p>
       </div>
 
       <Tabs value={active} onValueChange={setActive}>
@@ -180,10 +181,33 @@ const AdminConteudo = () => {
             <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
               {/* Form */}
               <Card className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                {s.key === "ministries" && (
+                  <p className="text-sm text-muted-foreground rounded-md border bg-muted/40 p-3">
+                    Aqui ficam só os textos do topo da seção. Para criar, editar, reordenar ou apagar ministérios,
+                    com fotos e vídeos, use a página{" "}
+                    <Link to="/admin/ministerios" className="text-primary underline">Ministérios</Link>.
+                  </p>
+                )}
                 {s.fields.map((field) => (
                   <div key={field.key}>
                     <Label>{field.label}</Label>
-                    {field.type === "textarea" ? (
+                    {field.hint && <p className="text-xs text-muted-foreground mb-1">{field.hint}</p>}
+                    {field.type === "image" ? (
+                      <div className="space-y-2">
+                        <ImageUpload
+                          bucket="site"
+                          value={data[s.key]?.[field.key] || null}
+                          onChange={(url) => update(s.key, field.key, url)}
+                        />
+                        {data[s.key]?.[field.key] ? (
+                          <Button type="button" variant="ghost" size="sm" onClick={() => update(s.key, field.key, "")}>
+                            Voltar para a imagem padrão
+                          </Button>
+                        ) : (
+                          <p className="text-xs text-muted-foreground">Usando a imagem padrão do site.</p>
+                        )}
+                      </div>
+                    ) : field.type === "textarea" ? (
                       <Textarea
                         rows={3}
                         value={data[s.key]?.[field.key] ?? ""}

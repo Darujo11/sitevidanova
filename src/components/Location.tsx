@@ -14,6 +14,7 @@ const fallback = {
   schedule_text: "Domingos às 19h30",
   verse: '"Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei."',
   verse_ref: "— Mateus 11:28",
+  map_image_url: "",
 };
 
 interface LocationProps { data?: typeof fallback }
@@ -34,7 +35,7 @@ const Location = ({ data }: LocationProps) => {
         </motion.div>
         <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
           <motion.div initial={{ opacity: 0, x: -50 }} animate={isInView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.8 }} className="rounded-2xl overflow-hidden shadow-card h-64 sm:h-80 lg:h-[400px] relative group cursor-pointer" onClick={() => window.open(c.maps_url, "_blank")}>
-            <img src={mapImage} alt="Localização da Igreja" loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <img src={c.map_image_url || mapImage} alt="Localização da Igreja" loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
             <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-all duration-300 flex items-center justify-center">
               <div className="bg-white/90 backdrop-blur-sm rounded-full p-4 shadow-lg transform group-hover:scale-110 transition-transform duration-300">
                 <Navigation className="w-8 h-8 text-primary" />

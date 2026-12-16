@@ -35,6 +35,21 @@ const AdminGaleria = () => {
     load();
   };
 
+  // Fotos que o site mostra enquanto a galeria está vazia (arquivos em public/galeria).
+  const importDefaults = async () => {
+    const defaults = [
+      { title: "Culto de Adoração", alt: "Culto de adoração", image_url: "/galeria/foto-1.webp", sort_order: 1 },
+      { title: "Momento de Louvor", alt: "Momento de louvor", image_url: "/galeria/foto-2.webp", sort_order: 2 },
+      { title: "Nossa Comunidade", alt: "Nossa comunidade", image_url: "/galeria/foto-3.webp", sort_order: 3 },
+      { title: "Celebração", alt: "Celebração", image_url: "/galeria/foto-4.webp", sort_order: 4 },
+      { title: "Ministério", alt: "Ministério", image_url: "/galeria/foto-5.webp", sort_order: 5 },
+    ];
+    const { error } = await supabase.from("gallery_images").insert(defaults);
+    if (error) return toast.error(error.message);
+    toast.success("Fotos padrão importadas. Agora você pode editar ou apagar cada uma.");
+    load();
+  };
+
   const remove = async (id: string) => {
     if (!confirm("Excluir esta imagem?")) return;
     await supabase.from("gallery_images").delete().eq("id", id);
@@ -53,6 +68,16 @@ const AdminGaleria = () => {
         </Button>
       </div>
 
+      {items.length === 0 && (
+        <Card className="p-6 mb-6 space-y-3">
+          <p className="text-sm text-muted-foreground">
+            A galeria está vazia, então o site mostra as 5 fotos padrão. Importe essas fotos para poder trocar ou
+            apagar cada uma. Se você adicionar uma foto nova sem importar, só as fotos novas aparecem no site.
+          </p>
+          <Button variant="outline" onClick={importDefaults}>Importar fotos padrão</Button>
+        </Card>
+      )}
+
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
         {items.map((g) => (
           <Card key={g.id} className="overflow-hidden group relative">
@@ -61,7 +86,7 @@ const AdminGaleria = () => {
               <p className="text-sm font-medium truncate">{g.title}</p>
               <p className="text-xs text-muted-foreground">Ordem: {g.sort_order}</p>
             </div>
-            <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+            <div className="absolute top-2 right-2 flex gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition">
               <Button size="icon" variant="secondary" className="h-7 w-7" onClick={() => { setEditing(g); setOpen(true); }}>
                 <Pencil className="w-3 h-3" />
               </Button>

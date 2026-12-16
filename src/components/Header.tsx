@@ -4,6 +4,7 @@ import { Menu, X, User, LogOut, BookmarkCheck, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { usePublishedSections, sectionAnchor } from "@/lib/customSections";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,6 +33,15 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, signOut } = useAuth();
+  const sections = usePublishedSections();
+  // Seções do painel marcadas para aparecer no menu entram antes de "Localização".
+  const customLinks = sections
+    .filter((s) => s.menu_label?.trim())
+    .map((s) => ({ href: `#${sectionAnchor(s)}`, label: s.menu_label!.trim() }));
+  const locIndex = navLinks.findIndex((l) => l.href === "#localizacao");
+  const links = customLinks.length
+    ? [...navLinks.slice(0, locIndex), ...customLinks, ...navLinks.slice(locIndex)]
+    : navLinks;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -93,8 +103,8 @@ const Header = () => {
           </motion.a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-8">
-            {navLinks.map((link, index) => (
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-8">
+            {links.map((link, index) => (
               <motion.a
                 key={link.href}
                 href={link.href}
@@ -195,7 +205,7 @@ const Header = () => {
             className="lg:hidden bg-background border-t border-border"
           >
             <nav className="container mx-auto px-4 py-6 flex flex-col gap-4">
-              {navLinks.map((link) => (
+              {links.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}

@@ -18,6 +18,8 @@ import AdminPalavras from "./pages/admin/AdminPalavras";
 import AdminGaleria from "./pages/admin/AdminGaleria";
 import AdminPostagens from "./pages/admin/AdminPostagens";
 import AdminConteudo from "./pages/admin/AdminConteudo";
+import AdminMinisterios from "./pages/admin/AdminMinisterios";
+import AdminSecoes from "./pages/admin/AdminSecoes";
 import AdminMensagens from "./pages/admin/AdminMensagens";
 
 const queryClient = new QueryClient();
@@ -43,6 +45,8 @@ const App = () => (
               <Route path="postagens" element={<AdminPostagens />} />
               <Route path="mensagens" element={<AdminMensagens />} />
               <Route path="conteudo" element={<AdminConteudo />} />
+              <Route path="ministerios" element={<AdminMinisterios />} />
+              <Route path="secoes" element={<AdminSecoes />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

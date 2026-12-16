@@ -15,6 +15,7 @@ const fallback = {
   vision_text: "Ser uma igreja que transforma vidas e comunidades através do evangelho de Jesus Cristo.",
   values_title: "Valores",
   values_text: "Amor, Fé, Comunhão, Serviço, Integridade e Compromisso com a Palavra de Deus.",
+  image_url: "",
 };
 
 interface AboutProps { data?: typeof fallback }
@@ -37,7 +38,7 @@ const About = ({ data }: AboutProps) => {
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center">
           <motion.div ref={ref} initial={{ opacity: 0, x: -50 }} animate={isInView ? { opacity: 1, x: 0 } : {}} transition={{ duration: 0.8 }} className="relative">
             <div className="relative rounded-2xl overflow-hidden shadow-card">
-              <img src={communityImage} alt="Nossa comunidade" loading="lazy" decoding="async" className="w-full aspect-[4/3] sm:aspect-square object-cover" />
+              <img src={c.image_url || communityImage} alt="Nossa comunidade" loading="lazy" decoding="async" className="w-full aspect-[4/3] sm:aspect-square object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-foreground/20 to-transparent" />
             </div>
             <div className="hidden sm:block absolute -bottom-6 -right-6 w-32 h-32 bg-primary/10 rounded-2xl -z-10" />
