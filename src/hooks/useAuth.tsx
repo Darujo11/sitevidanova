@@ -11,6 +11,7 @@ interface AuthContextValue {
   signUp: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUpWithPhone: (fullName: string, phone: string, password: string) => Promise<{ error: Error | null }>;
   signInWithPhone: (phone: string, password: string) => Promise<{ error: Error | null }>;
+  signInAdmin: (username: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -32,13 +33,21 @@ const phoneCandidates = (phone: string) => {
   return list;
 };
 
+// Contas administrativas da Torre (mesmo login do "Admin" / "Admin Geral" de lá).
+export const ADMIN_USERNAMES = ["admin", "admingeral"] as const;
+const adminEmail = (username: string) => `${username}@torre.local`;
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  // Enquanto o papel não é conhecido, quem usa o hook espera: senão um admin
+  // é mandado para a Bíblia (ou para fora do /admin) antes da checagem terminar.
+  const [roleLoading, setRoleLoading] = useState(false);
 
   const checkAdmin = async (uid: string) => {
+    setRoleLoading(true);
     const { data } = await supabase
       .from("user_roles")
       .select("role")
@@ -46,6 +55,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       .eq("role", "admin")
       .maybeSingle();
     setIsAdmin(!!data);
+    setRoleLoading(false);
   };
 
   useEffect(() => {
@@ -53,6 +63,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user) {
+        setRoleLoading(true);
         setTimeout(() => checkAdmin(session.user.id), 0);
       } else {
         setIsAdmin(false);
@@ -109,12 +120,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error: lastError };
   };
 
+  const signInAdmin = async (username: string, password: string) => {
+    const name = username.trim().toLowerCase();
+    if (!(ADMIN_USERNAMES as readonly string[]).includes(name)) {
+      return { error: new Error("Usuário administrativo inválido") };
+    }
+    const { error } = await supabase.auth.signInWithPassword({ email: adminEmail(name), password });
+    return { error };
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, isAdmin, loading, signIn, signUp, signUpWithPhone, signInWithPhone, signOut }}>
+    <AuthContext.Provider value={{ user, session, isAdmin, loading: loading || roleLoading, signIn, signUp, signUpWithPhone, signInWithPhone, signInAdmin, signOut }}>
       {children}
     </AuthContext.Provider>
   );

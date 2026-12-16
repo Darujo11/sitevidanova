@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth, ADMIN_USERNAMES } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { BookOpen, Home } from "lucide-react";
+import { BookOpen, Home, ShieldCheck } from "lucide-react";
 
 const formatPhone = (value: string) => {
   const digits = value.replace(/\D/g, "").slice(0, 11);
@@ -28,7 +28,7 @@ const formatPhone = (value: string) => {
 const MIN_PASSWORD = 6;
 
 const Auth = () => {
-  const { signInWithPhone, signUpWithPhone, user, isAdmin, loading } = useAuth();
+  const { signInWithPhone, signUpWithPhone, signInAdmin, user, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const redirect = params.get("redirect") || "/biblia";
@@ -43,6 +43,9 @@ const Auth = () => {
   const [forgotOpen, setForgotOpen] = useState(false);
   const [forgotPhone, setForgotPhone] = useState("");
   const [forgotLoading, setForgotLoading] = useState(false);
+  const [adminMode, setAdminMode] = useState(false);
+  const [adminUser, setAdminUser] = useState<string>(ADMIN_USERNAMES[0]);
+  const [adminPassword, setAdminPassword] = useState("");
 
   useEffect(() => {
     if (loading || !user) return;
@@ -65,6 +68,20 @@ const Auth = () => {
     setSubmitting(false);
     if (error) toast.error("WhatsApp ou senha incorretos.");
     else toast.success("Login realizado!");
+  };
+
+  // Mesmo acesso dos links "Admin" / "Admin Geral" da Torre de Oração.
+  const onAdminSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminPassword) {
+      toast.error("Digite a senha do admin");
+      return;
+    }
+    setSubmitting(true);
+    const { error } = await signInAdmin(adminUser, adminPassword);
+    setSubmitting(false);
+    if (error) toast.error("Usuário ou senha incorretos.");
+    else toast.success("Bem-vindo, admin.");
   };
 
   // Mesma recuperação da Torre de Oração: gera senha nova e envia pelo WhatsApp.
@@ -122,17 +139,48 @@ const Auth = () => {
       <Card className="w-full max-w-md p-8">
         <div className="flex flex-col items-center mb-6">
           <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center mb-3">
-            <BookOpen className="w-6 h-6 text-primary" />
+            {adminMode ? <ShieldCheck className="w-6 h-6 text-primary" /> : <BookOpen className="w-6 h-6 text-primary" />}
           </div>
-          <h1 className="font-display text-2xl font-semibold">Minha Bíblia</h1>
+          <h1 className="font-display text-2xl font-semibold">{adminMode ? "Acesso administrativo" : "Minha Bíblia"}</h1>
           <p className="text-sm text-muted-foreground text-center mt-1">
-            Entre para salvar destaques, favoritos e notas dos seus versículos.
+            {adminMode
+              ? "Use o mesmo usuário e senha de admin da Torre de Oração."
+              : "Entre para salvar destaques, favoritos e notas dos seus versículos."}
           </p>
-          <p className="text-xs text-muted-foreground text-center mt-2">
-            Já participa da Torre de Oração? Use o mesmo WhatsApp e senha.
-          </p>
+          {!adminMode && (
+            <p className="text-xs text-muted-foreground text-center mt-2">
+              Já participa da Torre de Oração? Use o mesmo WhatsApp e senha.
+            </p>
+          )}
         </div>
 
+        {adminMode ? (
+          <form onSubmit={onAdminSignIn} className="space-y-4 mb-6">
+            <div>
+              <Label>Usuário</Label>
+              <Tabs value={adminUser} onValueChange={setAdminUser}>
+                <TabsList className="grid grid-cols-2 w-full">
+                  <TabsTrigger value="admin">Admin</TabsTrigger>
+                  <TabsTrigger value="admingeral">Admin Geral</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+            <div>
+              <Label htmlFor="password-admin">Senha</Label>
+              <Input
+                id="password-admin"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={adminPassword}
+                onChange={(e) => setAdminPassword(e.target.value)}
+              />
+            </div>
+            <Button type="submit" disabled={submitting} className="w-full">
+              {submitting ? "Entrando..." : "Entrar como admin"}
+            </Button>
+          </form>
+        ) : (
         <Tabs value={tab} onValueChange={(v) => setTab(v as "signin" | "signup")} className="mb-6">
           <TabsList className="grid grid-cols-2 w-full">
             <TabsTrigger value="signin">Entrar</TabsTrigger>
@@ -224,8 +272,22 @@ const Auth = () => {
             </form>
           </TabsContent>
         </Tabs>
+        )}
 
-        <p className="text-center mt-6 text-sm">
+        <p className="text-center text-xs">
+          <button
+            type="button"
+            className="text-muted-foreground underline hover:text-primary"
+            onClick={() => {
+              setAdminMode((v) => !v);
+              setAdminPassword("");
+            }}
+          >
+            {adminMode ? "Entrar como membro" : "Acesso administrativo"}
+          </button>
+        </p>
+
+        <p className="text-center mt-4 text-sm">
           <Link to="/" className="inline-flex items-center gap-1 text-muted-foreground hover:text-primary">
             <Home className="h-3.5 w-3.5" /> Voltar ao site
           </Link>
